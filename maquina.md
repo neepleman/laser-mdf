@@ -18,7 +18,7 @@ Valores usados por todos os projetos. A fonte de verdade para o código é [`lib
 | Rasgo desenhado (`SLOT_W`) | **2,5 mm** | encaixe justo, com pressão de dedo |
 | Kerf (`KERF`) | ~0,3 mm (estimado) | kerf = espessura real − 2,5 |
 | Folga no comprimento do rasgo (`SLOT_CLR`) | 0,2 mm | |
-| Furo para palito de dente de 2 mm (`PALITO_FURO`) | 1,7 mm (provisório) | calibrar com `teste_encaixe/furo_palito.svg` |
+| Furo para palito de dente de 2 mm (`PALITO_FURO`) | **1,8 mm** | palito entra bem justo |
 
 ## Arquivo de corte
 
@@ -35,6 +35,7 @@ _A preencher: modelo do laser, potência/velocidade/passadas usadas para cortar 
 | Data | Teste | Resultado |
 |---|---|---|
 | 2026-12-03 | régua com rasgos de 2,6 a 3,3 mm | 2,6 ainda ficou um pouco largo → **2,5 mm** escolhido. Kerf ajustado de 0,15 para ~0,3 (estimativa). |
+| 2026-12-03 | régua com furos de 1,4 a 2,1 mm, palito de dente de madeira (~2 mm) | 1,8 entrou bem justo → **1,8 mm** escolhido. |
 
 ### Como calibrar o furo do palito
 

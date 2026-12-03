@@ -31,5 +31,5 @@ A chapa fica com ~12 cm de sobra embaixo, que dá para usar nos testes de calibr
 
 ## Pendências
 
-- [ ] Calibrar o furo do palito com `teste_encaixe/furo_palito.svg` → `PALITO_FURO` em `lib/maquina.py` (hoje 1,7 mm, provisório).
+- [x] Calibrar o furo do palito: **1,8 mm** (teste de 2026-12-03).
 - [ ] Conferir se o diâmetro interno de 156 mm serve para a lata.

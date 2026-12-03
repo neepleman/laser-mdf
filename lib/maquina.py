@@ -14,7 +14,7 @@ KERF = 0.3         # estimado: kerf = espessura real - SLOT_W. Recalcular quando
 SLOT_CLR = 0.2     # folga extra no comprimento dos rasgos
 
 # --- furo para palito de dente (2 mm) unindo camadas
-PALITO_FURO = 1.7  # diâmetro DESENHADO. PROVISÓRIO: calibrar com teste_encaixe/furo_palito.py
+PALITO_FURO = 1.8  # diâmetro DESENHADO: calibrado em 2026-12-03 (1,8 entrou bem justo)
 
 # --- nesting
 MARGIN = 3         # distância mínima da borda da chapa

@@ -37,4 +37,4 @@ python3 teste_encaixe/furo_palito.py
 | Projeto | Versão | Chapas | Status |
 |---|---|---|---|
 | [Sapateira modular](projetos/sapateira/) | v3 | 4 por módulo | pronto para o primeiro corte |
-| [Suporte de latas](projetos/suporte_latas/) | v1 | 1 | aguardando calibração do furo do palito |
+| [Suporte de latas](projetos/suporte_latas/) | v1 | 1 | pronto para o primeiro corte |
