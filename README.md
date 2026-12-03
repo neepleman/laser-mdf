@@ -1,0 +1,35 @@
+# laser-mdf
+
+Projetos paramétricos de corte a laser em MDF 3 mm, gerados por scripts Python.
+
+Cada projeto gera os SVGs de corte já distribuídos nas chapas de 30 × 30 cm, mais imagens de prévia. Os valores da máquina e do material ficam centralizados, então uma recalibração vale para todos os projetos.
+
+## Estrutura
+
+```
+maquina.md              calibração da máquina e do material (contexto e histórico)
+lib/maquina.py          os mesmos valores, usados pelo código
+lib/encaixes.py         arredondamento, rasgos/abas com kerf, nesting, conferência de chapa, SVG
+teste_encaixe/          régua para calibrar a largura dos rasgos
+projetos/<nome>/        gerar.py + SVGs de corte + previews + README com decisões
+```
+
+## Uso
+
+```bash
+pip install -r requirements.txt
+```
+
+```bash
+python3 projetos/sapateira/gerar.py
+```
+
+```bash
+python3 teste_encaixe/gerar.py
+```
+
+## Projetos
+
+| Projeto | Versão | Chapas | Status |
+|---|---|---|---|
+| [Sapateira modular](projetos/sapateira/) | v3 | 4 por módulo | pronto para o primeiro corte |
