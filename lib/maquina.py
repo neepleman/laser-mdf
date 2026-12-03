@@ -13,6 +13,9 @@ SLOT_W = 2.5       # largura DESENHADA de um rasgo onde entra uma chapa: 2,5 fic
 KERF = 0.3         # estimado: kerf = espessura real - SLOT_W. Recalcular quando medir T
 SLOT_CLR = 0.2     # folga extra no comprimento dos rasgos
 
+# --- furo para palito de dente (2 mm) unindo camadas
+PALITO_FURO = 1.7  # diâmetro DESENHADO. PROVISÓRIO: calibrar com teste_encaixe/furo_palito.py
+
 # --- nesting
 MARGIN = 3         # distância mínima da borda da chapa
 GAP = 3            # distância mínima entre peças

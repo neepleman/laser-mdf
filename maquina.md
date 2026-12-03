@@ -18,6 +18,7 @@ Valores usados por todos os projetos. A fonte de verdade para o código é [`lib
 | Rasgo desenhado (`SLOT_W`) | **2,5 mm** | encaixe justo, com pressão de dedo |
 | Kerf (`KERF`) | ~0,3 mm (estimado) | kerf = espessura real − 2,5 |
 | Folga no comprimento do rasgo (`SLOT_CLR`) | 0,2 mm | |
+| Furo para palito de dente de 2 mm (`PALITO_FURO`) | 1,7 mm (provisório) | calibrar com `teste_encaixe/furo_palito.svg` |
 
 ## Arquivo de corte
 
@@ -35,7 +36,13 @@ _A preencher: modelo do laser, potência/velocidade/passadas usadas para cortar 
 |---|---|---|
 | 2026-12-03 | régua com rasgos de 2,6 a 3,3 mm | 2,6 ainda ficou um pouco largo → **2,5 mm** escolhido. Kerf ajustado de 0,15 para ~0,3 (estimativa). |
 
-### Como recalibrar
+### Como calibrar o furo do palito
+
+1. `python3 teste_encaixe/furo_palito.py` (furos de 1,4 a 2,1 mm).
+2. Corte e empurre um palito de dente em cada furo.
+3. O menor furo em que o palito entra apertado, sem rachar o MDF, é o `PALITO_FURO`.
+
+### Como recalibrar o rasgo
 
 1. `python3 teste_encaixe/gerar.py` (gera rasgos centrados no `SLOT_W` atual; dá para passar a largura inicial como argumento).
 2. Corte `teste_encaixe/teste_encaixe.svg` no material novo.
