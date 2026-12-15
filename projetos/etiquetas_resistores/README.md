@@ -1,6 +1,6 @@
 # Etiquetas de resistores
 
-Chapinha de **acrílico branco 2 mm** que vai **dentro do ziplock de 7 × 10 cm**, com a aba passando pelo zip e ficando para fora. O valor fica na parte da aba que sai do saquinho; as três cores das faixas ficam empilhadas embaixo, entre o topo do saquinho e o zip, e são lidas através do plástico. Série **E12, de 1 Ω a 10 MΩ** (85 valores).
+Chapinha de **acrílico branco 2 mm** que vai **dentro do ziplock de 7 × 11,4 cm**, com a aba passando pelo zip e ficando para fora. O valor fica na parte da aba que sai do saquinho; as três cores das faixas ficam empilhadas embaixo, entre o topo do saquinho e o zip, e são lidas através do plástico. Série **E12, de 1 Ω a 10 MΩ** (85 valores).
 
 Não tem encaixes, só corte de contorno e gravação, então não depende da calibração de rasgo. Serve também em MDF 3 mm.
 
@@ -10,20 +10,20 @@ Não tem encaixes, só corte de contorno e gravação, então não depende da ca
 
 | Item | Valor |
 |---|---|
-| Ziplock | 70 × 100 mm (70 = largura do zip) |
-| Linha do zip (`ZIP_DESC`) | 12 mm abaixo do topo (medido) |
-| Corpo da etiqueta | 60 × 82 mm (2 mm de folga de cada lado, 3 mm abaixo do zip) |
+| Ziplock | 70 × 114 mm (70 = largura do zip; 100 mm do fundo até o zip) |
+| Zip (`ZIP_DESC`, `ZIP_LARG`) | começa 12 mm abaixo do topo, faixa de ~2 mm (medido) |
+| Corpo da etiqueta | 60 × 94 mm (2 mm de folga de cada lado, 3 mm abaixo do zip, 3 mm do fundo) |
 | Aba | 30 mm de largura, aparece 8 mm acima do saquinho |
 | Gravação | valor com 4 mm de altura (fora do saquinho); cores com 1,8 mm, em 3 linhas embaixo (dentro) |
-| Etiqueta inteira | 60 × 105 mm |
-| Por chapa de 30 × 30 | 8 etiquetas |
+| Etiqueta inteira | 60 × 119 mm |
+| Por chapa de 40 × 40 | 18 etiquetas |
 
 O script confere que o valor fica todo acima do topo do saquinho e que as cores não chegam na linha do zip.
 
 ## Arquivos
 
-- `chapas/chapa_01.svg` … `chapa_11.svg`: todos os 85 valores, em ordem. Veja [`chapas/INDICE.md`](chapas/INDICE.md).
-- Sob demanda, só os valores que você precisa (até 8 por chapa):
+- `chapas/chapa_01.svg` … `chapa_05.svg`: todos os 85 valores, em ordem. Veja [`chapas/INDICE.md`](chapas/INDICE.md).
+- Sob demanda, só os valores que você precisa (até 18 por chapa):
 
 ```bash
 python3 projetos/etiquetas_resistores/gerar.py 4k7 10k 220 1M
@@ -40,6 +40,7 @@ Gera `sob_demanda.svg` (fora do git). Notação: `4R7` = 4,7 Ω, `470` = 470 Ω,
 - **v1**: aba de 46 × 20 mm visíveis, cores em linha.
 - **v2**: acrílico 2 mm; aba menor (36 × 11 mm visíveis), cores empilhadas ao lado do valor.
 - **v3**: só o valor fica para fora (aba de 30 × 8 mm visíveis); cores empilhadas embaixo, por trás do plástico.
+- **v4**: saquinho medido (114 mm de altura total, 100 mm do fundo até o zip): corpo de 82 → 94 mm, que antes ficava baixo demais. Chapas de 40 × 40 (18 por chapa, 5 chapas).
 
 ## Limitações
 

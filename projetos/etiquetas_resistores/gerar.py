@@ -2,13 +2,13 @@
 Etiquetas para ziplock de resistores (acrílico 2 mm; serve também em MDF 3 mm).
 Só corte de contorno e gravação, sem encaixes: não depende da calibração de rasgo.
 
-A chapinha vai dentro do ziplock de 7 x 10 cm; a aba passa pelo zip e fica para fora,
+A chapinha vai dentro do ziplock de 7 x 11,4 cm (10 cm do fundo até o zip); a aba passa pelo zip e fica para fora,
 com o valor e as cores das faixas gravados. Série E12, de 1 Ω a 10 MΩ (85 valores).
 
 Uso:
   python3 projetos/etiquetas_resistores/gerar.py              -> todas as chapas (chapas/chapa_01.svg ...)
   python3 projetos/etiquetas_resistores/gerar.py 4k7 10k 1M   -> sob_demanda.svg só com esses valores
-     (notação: 4R7 = 4,7 Ω, 470 = 470 Ω, 4k7 = 4,7 kΩ, 1M = 1 MΩ; até 8 por chapa)
+     (notação: 4R7 = 4,7 Ω, 470 = 470 Ω, 4k7 = 4,7 kΩ, 1M = 1 MΩ; até 18 por chapa de 40 x 40)
 
 Arquivo: vermelho = corte, preto preenchido = gravação, azul tracejado = contorno da chapa (não cortar).
 """
@@ -16,7 +16,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-from lib.maquina import SHEET, MARGIN, GAP
+from lib.maquina import MARGIN, GAP, ACRILICO2
+
+SHEET = ACRILICO2.SHEET   # chapa de acrílico 40 x 40
 from lib.encaixes import rounded, fillet_concave, texto, svg, check
 from lib.resistores import valores_e12, formata, faixas, parse
 
@@ -25,15 +27,16 @@ from shapely.ops import unary_union
 from shapely import affinity
 
 # ------------------------------------------------------------------ saquinho e chapinha (mm)
-BAG_W, BAG_H = 70, 100   # ziplock (largura do zip x altura)
-ZIP_DESC = 12            # distância do topo do saquinho até a linha do zip (medido: 12 mm)
+BAG_W, BAG_H = 70, 114   # ziplock: largura do zip x altura TOTAL (medido: 114; 100 do fundo até o zip)
+ZIP_DESC = 12            # do topo do saquinho até o zip (medido: 12 mm)
+ZIP_LARG = BAG_H - 100 - ZIP_DESC   # 2: largura da faixa do zip
 SEAL = 3                 # solda lateral do saquinho
 
 BODY_W = BAG_W - 2 * SEAL - 4          # 60: folga de 2 mm de cada lado
-BODY_H = BAG_H - ZIP_DESC - 3 - 3      # 82: 3 mm abaixo do zip e 3 mm do fundo
+BODY_H = BAG_H - ZIP_DESC - ZIP_LARG - 3 - 3   # 94: 3 mm abaixo do zip e 3 mm do fundo
 TAB_W = 30                              # largura da aba (passa pelo zip)
 TAB_OUT = 8                             # quanto a aba aparece acima do saquinho (só o valor)
-TAB_H = (ZIP_DESC + 3) + TAB_OUT        # 23: da borda de cima do corpo até o topo da aba
+TAB_H = (ZIP_DESC + ZIP_LARG + 3) + TAB_OUT   # 25: da borda de cima do corpo até o topo da aba
 VAL_H = 4.0                             # altura das maiúsculas do valor
 COR_H = 1.8                             # altura das maiúsculas das cores (3 linhas empilhadas)
 COR_LEAD = 2.8                          # distância entre as linhas das cores
@@ -74,10 +77,14 @@ def gravacao(v):
     return unary_union([val] + linhas)
 
 
+COLS = int((SHEET - 2 * MARGIN + GAP) // (BODY_W + GAP))
+ROWS = int((SHEET - 2 * MARGIN + GAP) // (TAB_H + BODY_H + GAP))
+POR_CHAPA = COLS * ROWS
+
+
 def chapa(vals, nome):
     cut, eng = [], []
-    cols = int((SHEET - 2 * MARGIN + GAP) // (BODY_W + GAP))
-    rows = int((SHEET - 2 * MARGIN + GAP) // (TAB_H + BODY_H + GAP))
+    cols, rows = COLS, ROWS
     assert len(vals) <= cols * rows, f"no máximo {cols * rows} etiquetas por chapa"
     base = corpo()
     for i, v in enumerate(vals):
@@ -85,17 +92,17 @@ def chapa(vals, nome):
         dy = MARGIN + (i // cols) * (TAB_H + BODY_H + GAP)
         cut.append(affinity.translate(base, dx, dy))
         eng.append(affinity.translate(gravacao(v), dx, dy))
-    check(nome, cut)
+    check(nome, cut, SHEET)
     return cut, eng
 
 
 def main():
     args = sys.argv[1:]
-    per = 8
+    per = POR_CHAPA
     if args:
         vals = [parse(a) for a in args]
         cut, eng = chapa(vals, "sob_demanda")
-        svg(os.path.join(OUT, "sob_demanda.svg"), cut, engrave=eng)
+        svg(os.path.join(OUT, "sob_demanda.svg"), cut, SHEET, SHEET, engrave=eng)
         print("valores:", ", ".join(formata(v) for v in vals))
         return
     vals = valores_e12()
@@ -104,7 +111,7 @@ def main():
     for k in range(0, len(vals), per):
         nome = f"chapa_{k // per + 1:02d}"
         cut, eng = chapa(vals[k:k + per], nome)
-        svg(os.path.join(OUT, "chapas", nome + ".svg"), cut, engrave=eng)
+        svg(os.path.join(OUT, "chapas", nome + ".svg"), cut, SHEET, SHEET, engrave=eng)
         sheets.append((nome, vals[k:k + per]))
     with open(os.path.join(OUT, "chapas", "INDICE.md"), "w") as f:
         f.write("# Índice das chapas\n\n| Chapa | Valores |\n|---|---|\n")
@@ -138,8 +145,8 @@ def previews(vals):
         for r in p.interiors:
             ax.add_patch(MP(list(r.coords), closed=True, fc="#e8d3a8", ec="none"))
     ax.add_patch(Rectangle((bx, top), BAG_W, BAG_H, fc="#9ec5e8", ec="#4a7fae", alpha=0.25, lw=1))
-    ax.plot([bx, bx + BAG_W], [top + ZIP_DESC] * 2, color="#7a3fb0", lw=2)
-    ax.text(bx + BAG_W + 2, top + ZIP_DESC, "zip", va="center", color="#7a3fb0", fontsize=8)
+    ax.add_patch(Rectangle((bx, top + ZIP_DESC), BAG_W, ZIP_LARG, fc="#7a3fb0", ec="none", alpha=0.8))
+    ax.text(bx + BAG_W + 2, top + ZIP_DESC + ZIP_LARG / 2, "zip", va="center", color="#7a3fb0", fontsize=8)
     ax.text(bx + BAG_W + 2, top + 2, "topo do\nsaquinho", va="top", color="#4a7fae", fontsize=8)
     ax.set_xlim(bx - 5, bx + BAG_W + 20); ax.set_ylim(top + BAG_H + 5, -5); ax.set_aspect("equal")
     ax.set_title(f"Etiqueta {BODY_W}×{TAB_H + BODY_H} mm no ziplock {BAG_W}×{BAG_H}", fontsize=10)
@@ -148,7 +155,7 @@ def previews(vals):
     plt.close(fig)
 
     # primeira chapa
-    cut, eng = chapa(vals[:8], "preview")
+    cut, eng = chapa(vals[:POR_CHAPA], "preview")
     fig, ax = plt.subplots(figsize=(7, 7))
     ax.add_patch(Rectangle((0, 0), SHEET, SHEET, fc="#f3e6cc", ec="#999", ls="--"))
     for c in cut:
@@ -159,7 +166,7 @@ def previews(vals):
             for r in p.interiors:
                 ax.add_patch(MP(list(r.coords), closed=True, fc="#f3e6cc", ec="none"))
     ax.set_xlim(-5, SHEET + 5); ax.set_ylim(SHEET + 5, -5); ax.set_aspect("equal"); ax.axis("off")
-    ax.set_title("chapa_01 (30 × 30 cm, 8 etiquetas)")
+    ax.set_title(f"chapa_01 ({SHEET // 10} × {SHEET // 10} cm, {POR_CHAPA} etiquetas)")
     fig.savefig(os.path.join(OUT, "preview_chapa.png"), dpi=130, bbox_inches="tight")
     plt.close(fig)
 

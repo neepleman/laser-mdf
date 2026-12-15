@@ -6,6 +6,9 @@ Um módulo por década da série E12 (12 saquinhos em pé, numa fileira; o de 1 
 Cantos e fundo com encaixe de dedos (compensado pelo kerf do material).
 Com FILEIRAS = 2, o módulo vira duas fileiras com uma divisória no meio (sem gravação).
 
+ATENÇÃO: a compensação dos dedos (MAT.KERF_DEDO) é calibrada à parte, com
+teste_encaixe/teste_dedos.py. Não cortar enquanto MAT.dedo_calibrado for False.
+
 Gera: modulos/modulo_<década>.svg (1 por década), chapas/chapa_<a>_<b>.svg (2 módulos por
 chapa de 40 x 40), previews.
 Uso:  python3 projetos/caixa_resistores/gerar.py              -> tudo
@@ -29,11 +32,12 @@ BAG_W = 70            # largura do ziplock
 BAG_T = 10            # espessura de um saquinho (confirmado pelo usuário: 10 mm; normal ≤ 8, máx 15)
 FOLGA_L = 10          # folga no comprimento da fileira
 FOLGA_W = 4           # folga na largura (2 mm de cada lado do saquinho)
-H = 80                # altura da parede (saquinho tem 100 + aba)
+H = 80                # altura da parede (saquinho tem 114 + aba)
+BAG_H = 114           # altura total do saquinho (só para o preview)
 FILEIRAS = 1          # 1 = uma década por módulo; 2 = duas décadas com divisória
 DIV_H = H - 15        # altura da divisória (um pouco mais baixa que a parede)
 
-T, K, SHEET = MAT.T, MAT.KERF, MAT.SHEET
+T, K, SHEET = MAT.T, MAT.KERF_DEDO, MAT.SHEET    # K = compensação dos dedos
 OUT = os.path.dirname(os.path.abspath(__file__))
 
 GRAV_Y = 40           # altura (a partir de baixo) da linha de base do valor grande
@@ -118,9 +122,11 @@ def chapa(es, path):
 
 
 def main():
-    print(MAT, "| kerf", K)
+    print(MAT, "| compensação dos dedos", K)
     if not MAT.calibrado:
         print("  ->", MAT.nota)
+    if not MAT.dedo_calibrado:
+        print("  -> NÃO CORTAR:", MAT.nota_dedo)
     if len(sys.argv) > 1:
         es = [min(decada(parse(a)), 6) for a in sys.argv[1:]]
         if chapa(es, os.path.join(OUT, "sob_demanda.svg")) is None:
@@ -189,11 +195,11 @@ def previews(cheia, e0):
         y0 = T + FOLGA_W / 2 + f * (BAG_W + FOLGA_W + T)
         for i in range(N_SACOS):
             x = T + FOLGA_L / 2 + i * BAG_T + BAG_T / 2
-            bags.append([(x, y0, T), (x, y0 + BAG_W, T), (x, y0 + BAG_W, T + 100), (x, y0, T + 100)])
+            bags.append([(x, y0, T), (x, y0 + BAG_W, T), (x, y0 + BAG_W, T + BAG_H), (x, y0, T + BAG_H)])
             xt = (y0 + BAG_W / 2)
-            bags.append([(x, xt - 15, T + 100), (x, xt + 15, T + 100), (x, xt + 15, T + 108), (x, xt - 15, T + 108)])
+            bags.append([(x, xt - 15, T + BAG_H), (x, xt + 15, T + BAG_H), (x, xt + 15, T + BAG_H + 8), (x, xt - 15, T + BAG_H + 8)])
     ax.add_collection3d(Poly3DCollection(bags, facecolors="#cfe3f5", edgecolors="#6a8fb3", linewidths=0.4, alpha=0.6))
-    m = max(L, Wd, 120)
+    m = max(L, Wd, BAG_H + 15)
     ax.set_xlim(0, m); ax.set_ylim(0, m); ax.set_zlim(0, m)
     ax.set_box_aspect((1, 1, 1)); ax.view_init(elev=25, azim=-60)
     ax.set_title(f"Módulo {L_OUT:.0f} × {W_OUT:.0f} × {H:.0f} mm, {FILEIRAS * N_SACOS} saquinhos")
