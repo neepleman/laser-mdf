@@ -22,7 +22,8 @@ GAP = 3            # distância mínima entre peças
 
 # --- arquivo de corte
 CUT_COLOR = "#FF0000"     # corte
-REF_COLOR = "#0000FF"     # contorno da chapa / gravação (NÃO cortar)
+REF_COLOR = "#0000FF"     # contorno da chapa / referência (NÃO cortar)
+ENGRAVE_COLOR = "#000000" # gravação (preenchimento, modo scan/fill)
 STROKE = 0.1              # espessura do traço (mm)
 
 # --- estimativas

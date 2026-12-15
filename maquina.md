@@ -24,11 +24,12 @@ Valores usados por todos os projetos. A fonte de verdade para o código é [`lib
 
 - SVG em milímetros.
 - **Vermelho `#FF0000`, traço 0,1 mm** = corte.
-- **Azul `#0000FF`** = contorno da chapa / gravação. Não cortar: desativar a camada ou deixar como referência.
+- **Preto `#000000` preenchido** = gravação (modo scan/fill). Gravar antes de cortar.
+- **Azul `#0000FF`** = contorno da chapa / referência. Não cortar: desativar a camada ou deixar como referência.
 
 ## Máquina
 
-_A preencher: modelo do laser, potência/velocidade/passadas usadas para cortar MDF 3 mm, software (LightBurn, RDWorks…)._
+_A preencher: modelo do laser, potência/velocidade/passadas usadas para cortar MDF 3 mm, potência/velocidade para gravar, software (LightBurn, RDWorks…)._
 
 ## Histórico de calibração
 

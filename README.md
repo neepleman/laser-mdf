@@ -9,7 +9,7 @@ Cada projeto gera os SVGs de corte já distribuídos nas chapas de 30 × 30 cm, 
 ```
 maquina.md              calibração da máquina e do material (contexto e histórico)
 lib/maquina.py          os mesmos valores, usados pelo código
-lib/encaixes.py         arredondamento, rasgos/abas com kerf, nesting, conferência de chapa, SVG
+lib/encaixes.py         arredondamento, rasgos/abas com kerf, texto em contorno, nesting, conferência de chapa, SVG
 teste_encaixe/          réguas de calibração: largura dos rasgos e furo do palito
 projetos/<nome>/        gerar.py + SVGs de corte + previews + README com decisões
 ```
@@ -38,3 +38,4 @@ python3 teste_encaixe/furo_palito.py
 |---|---|---|---|
 | [Sapateira modular](projetos/sapateira/) | v3 | 4 por módulo | pronto para o primeiro corte |
 | [Suporte de latas](projetos/suporte_latas/) | v1 | 1 | pronto para o primeiro corte |
+| [Etiquetas de resistores](projetos/etiquetas_resistores/) | v1 | 11 (8 por chapa) ou sob demanda | aguardando medida do zip e teste de gravação |

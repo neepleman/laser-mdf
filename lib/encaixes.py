@@ -6,8 +6,10 @@ from shapely.geometry import MultiPolygon, box
 from shapely.ops import unary_union
 from shapely import affinity
 
+from functools import reduce
+
 from .maquina import (T, KERF, SLOT_W, SLOT_CLR, SHEET, MARGIN, GAP,
-                      CUT_COLOR, REF_COLOR, STROKE)
+                      CUT_COLOR, REF_COLOR, ENGRAVE_COLOR, STROKE)
 
 RES = 12   # segmentos por quarto de círculo nos arredondamentos
 
@@ -52,15 +54,45 @@ def at(geom, x, y, rot=0):
 
 
 def rings(geom):
-    polys = geom.geoms if isinstance(geom, MultiPolygon) else [geom]
+    if geom.is_empty:
+        return
+    if hasattr(geom, "geoms"):
+        for g in geom.geoms:
+            if g.geom_type in ("Polygon", "MultiPolygon"):
+                yield from rings(g)
+        return
+    polys = [geom]
     for p in polys:
         yield p.exterior
         yield from p.interiors
 
 
-def svg(path, geoms, w=SHEET, h=SHEET, extra=""):
-    """Grava o SVG de corte (mm). `extra` = SVG cru adicional (ex.: textos de gravação)."""
+def texto(txt, altura, bold=True):
+    """Texto convertido em contornos (shapely, mm), com a altura das maiúsculas = `altura`,
+    canto inferior esquerdo da linha de base em (0, 0), eixo y para baixo (como no SVG).
+    Não depende de fonte instalada na máquina do laser."""
+    from matplotlib.textpath import TextPath
+    from matplotlib.font_manager import FontProperties
+    from shapely.geometry import Polygon
+    fp = FontProperties(family="DejaVu Sans", weight="bold" if bold else "normal")
+    ref = TextPath((0, 0), "H", size=100, prop=fp).get_extents().height
+    tp = TextPath((0, 0), txt, size=100 * altura / ref, prop=fp)
+    polys = [Polygon(p) for p in tp.to_polygons() if len(p) >= 3]
+    polys = [p.buffer(0) for p in polys if p.area > 1e-6]
+    if not polys:
+        return Polygon()
+    g = reduce(lambda a, b: a.symmetric_difference(b), polys)   # regra par/ímpar: furos das letras
+    return affinity.scale(g, 1, -1, origin=(0, 0))
+
+
+def svg(path, geoms, w=SHEET, h=SHEET, extra="", engrave=()):
+    """Grava o SVG de corte (mm). `engrave` = geometrias preenchidas para gravação.
+    `extra` = SVG cru adicional."""
     paths = []
+    for g in engrave:
+        d = " ".join("M " + " L ".join(f"{x:.3f},{y:.3f}" for x, y in r.coords) + " Z" for r in rings(g))
+        if d:
+            paths.append(f'  <path d="{d}" fill="{ENGRAVE_COLOR}" fill-rule="evenodd" stroke="none"/>')
     for g in geoms:
         for r in rings(g):
             pts = list(r.coords)
