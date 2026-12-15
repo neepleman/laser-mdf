@@ -13,7 +13,7 @@ Valores usados por todos os projetos. A fonte de verdade para o código é [`lib
 
 ## Acrílico 2 mm
 
-Acrílico **branco**. **Sem calibração ainda.** Os valores de encaixe abaixo (rasgo, kerf, furo de palito) são do MDF 3 mm e **não valem para o acrílico**.
+Acrílico **branco**, chapa de **40 × 40 cm**. Perfil `ACRILICO2` em `lib/maquina.py`, com rasgo **provisório de 1,8 mm**. **Sem calibração ainda.** Os valores de encaixe abaixo (rasgo, kerf, furo de palito) são do MDF 3 mm e **não valem para o acrílico**.
 
 Teste de rasgo pronto: `teste_encaixe/teste_encaixe_acrilico2.svg` (1,6 a 2,3 mm), gerado com `python3 teste_encaixe/gerar.py 1.6 acrilico2`.
 

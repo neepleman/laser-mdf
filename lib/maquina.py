@@ -26,5 +26,23 @@ REF_COLOR = "#0000FF"     # contorno da chapa / referência (NÃO cortar)
 ENGRAVE_COLOR = "#000000" # gravação (preenchimento, modo scan/fill)
 STROKE = 0.1              # espessura do traço (mm)
 
+# --- perfis de material
+# Os valores soltos acima são do MDF 3 mm (padrão, usados pelos projetos antigos).
+# Projetos em outro material importam o perfil: from lib.maquina import ACRILICO2
+class Material:
+    def __init__(self, nome, T, SLOT_W, SHEET, calibrado, KERF=None, nota=""):
+        self.nome, self.T, self.SLOT_W, self.SHEET = nome, T, SLOT_W, SHEET
+        self.calibrado, self.nota = calibrado, nota
+        # kerf efetivo: rasgo desenhado + kerf = espessura real
+        self.KERF = KERF if KERF is not None else round(T - SLOT_W, 3)
+
+    def __repr__(self):
+        return f"{self.nome} (rasgo {self.SLOT_W} mm{'' if self.calibrado else ', PROVISÓRIO'})"
+
+
+MDF3 = Material("MDF 3 mm", T=T, SLOT_W=SLOT_W, SHEET=SHEET, calibrado=True, KERF=KERF)
+ACRILICO2 = Material("acrílico branco 2 mm", T=2.0, SLOT_W=1.8, SHEET=400, calibrado=False,
+                     nota="SLOT_W provisório: cortar teste_encaixe/teste_encaixe_acrilico2.svg e atualizar")
+
 # --- estimativas
 MDF_KG_M2 = 2.2           # peso aproximado do MDF 3 mm

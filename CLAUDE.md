@@ -1,9 +1,10 @@
 # laser-mdf
 
-Projetos de corte a laser em MDF 3 mm. O usuário fala português; responda em português.
+Projetos de corte a laser em MDF 3 mm e acrílico branco 2 mm. O usuário fala português; responda em português.
 
-- Valores da máquina e do material ficam **só** em `lib/maquina.py` (código) e `maquina.md` (contexto + histórico). Nunca copie esses valores para dentro dos projetos: importe de `lib.maquina`.
-- Peças precisam caber na chapa de 30 × 30 cm com as margens de `lib/maquina.py`; use `lib.encaixes.check` em toda chapa gerada.
+- Valores da máquina e do material ficam **só** em `lib/maquina.py` (código) e `maquina.md` (contexto + histórico). Nunca copie esses valores para dentro dos projetos: importe de `lib.maquina`. Cada material tem um perfil (`MDF3`, `ACRILICO2`); os valores soltos do topo são do MDF 3 mm.
+- Material sem calibração (`calibrado=False`): avise o usuário e marque o projeto como "não cortar antes do teste".
+- Peças precisam caber na chapa do material (MDF 30 × 30, acrílico 40 × 40) com as margens de `lib/maquina.py`; use `lib.encaixes.check(nome, geoms, sheet)` em toda chapa gerada.
 - Rasgos e abas sempre com compensação de kerf (`slot_len`, `tab_len`, `SLOT_W`).
 - Cada projeto em `projetos/<nome>/`, com `gerar.py`, SVGs, previews e um `README.md` com medidas, montagem, histórico de versões e pendências. Atualize o README e a tabela de projetos do `README.md` raiz a cada versão.
 - Depois de gerar, confira os previews (`preview_*.png`) antes de mostrar ao usuário.

@@ -104,13 +104,81 @@ def svg(path, geoms, w=SHEET, h=SHEET, extra="", engrave=()):
                 f'stroke-width="{STROKE}" stroke-dasharray="2,2"/>\n' + "\n".join(paths) + "\n" + extra + "</svg>\n")
 
 
-def check(name, geoms):
+def check(name, geoms, sheet=SHEET):
     """confere margem da chapa e distância entre peças"""
     u = unary_union(geoms)
     x0, y0, x1, y1 = u.bounds
-    ok = x0 >= MARGIN - 1e-6 and y0 >= MARGIN - 1e-6 and x1 <= SHEET - MARGIN + 1e-6 and y1 <= SHEET - MARGIN + 1e-6
+    ok = x0 >= MARGIN - 1e-6 and y0 >= MARGIN - 1e-6 and x1 <= sheet - MARGIN + 1e-6 and y1 <= sheet - MARGIN + 1e-6
     for i, g in enumerate(geoms):
         for h in geoms[i + 1:]:
             ok &= g.distance(h) >= GAP - 0.01
     print(f"{name}: ocupa {x1 - x0:.1f} x {y1 - y0:.1f} mm -> {'OK' if ok else 'PROBLEMA'}")
     assert ok, name
+
+
+# ------------------------------------------------------------------ caixa com dedos
+def n_dedos(comprimento, dedo=10):
+    """número ímpar de segmentos (~`dedo` mm cada)"""
+    n = max(3, int(round(comprimento / dedo)))
+    return n if n % 2 else n + 1
+
+
+def painel_dedos(w, h, T, kerf, arestas):
+    """Painel w x h (x para a direita, y para cima) com dedos de profundidade T.
+    arestas = [baixo, direita, cima, esquerda], cada uma None (lisa) ou (n, par):
+      n = nº de segmentos (ímpar), par = True fica com os segmentos pares (0, 2, ...).
+    O lado oposto do encaixe usa o mesmo n e a paridade contrária.
+    Cada dedo é desenhado kerf/2 mais largo de cada lado, para encaixar justo depois do corte."""
+    from shapely.geometry import box as _box
+    j = [a is not None for a in arestas]
+    x0, x1 = (T if j[3] else 0), w - (T if j[1] else 0)
+    y0, y1 = (T if j[0] else 0), h - (T if j[2] else 0)
+    partes = [_box(x0, y0, x1, y1)]
+    for e, a in enumerate(arestas):
+        if a is None:
+            continue
+        n, par = a
+        horiz = e in (0, 2)
+        a0, a1 = (x0, x1) if horiz else (y0, y1)
+        seg = (a1 - a0) / n
+        for i in range(n):
+            if (i % 2 == 0) != par:
+                continue
+            s0 = max(a0, a0 + i * seg - kerf / 2)
+            s1 = min(a1, a0 + (i + 1) * seg + kerf / 2)
+            if e == 0:
+                partes.append(_box(s0, 0, s1, T + 0.01))
+            elif e == 2:
+                partes.append(_box(s0, h - T - 0.01, s1, h))
+            elif e == 3:
+                partes.append(_box(0, s0, T + 0.01, s1))
+            else:
+                partes.append(_box(w - T - 0.01, s0, w, s1))
+    return unary_union(partes)
+
+
+def empacota(pecas, sheet=SHEET):
+    """Empacotamento simples em prateleiras. pecas = lista de geometrias.
+    Tenta cada peça deitada ou em pé. Devolve a lista posicionada, ou None se não couber."""
+    from shapely import affinity as _af
+    util = sheet - 2 * MARGIN
+    ordem = sorted(pecas, key=lambda g: -max(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]))
+    x, y, alt, out = MARGIN, MARGIN, 0, []
+    for g in ordem:
+        opcoes = [g, _af.rotate(g, 90, origin="centroid")]
+        colocado = False
+        for op in opcoes:
+            bw, bh = op.bounds[2] - op.bounds[0], op.bounds[3] - op.bounds[1]
+            if x + bw <= MARGIN + util and y + bh <= MARGIN + util:
+                out.append(at(op, x, y)); x += bw + GAP; alt = max(alt, bh); colocado = True
+                break
+        if not colocado:
+            x, y, alt = MARGIN, y + alt + GAP, 0
+            for op in opcoes:
+                bw, bh = op.bounds[2] - op.bounds[0], op.bounds[3] - op.bounds[1]
+                if bw <= util and y + bh <= MARGIN + util:
+                    out.append(at(op, x, y)); x += bw + GAP; alt = bh; colocado = True
+                    break
+        if not colocado:
+            return None
+    return out
