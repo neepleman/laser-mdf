@@ -1,6 +1,6 @@
 # Etiquetas de resistores
 
-Chapinha de **acrílico 2 mm** que vai **dentro do ziplock de 7 × 10 cm**, com a aba passando pelo zip e ficando para fora. Na aba vão gravados o valor e, ao lado, as três cores das faixas empilhadas. Série **E12, de 1 Ω a 10 MΩ** (85 valores).
+Chapinha de **acrílico branco 2 mm** que vai **dentro do ziplock de 7 × 10 cm**, com a aba passando pelo zip e ficando para fora. O valor fica na parte da aba que sai do saquinho; as três cores das faixas ficam empilhadas embaixo, entre o topo do saquinho e o zip, e são lidas através do plástico. Série **E12, de 1 Ω a 10 MΩ** (85 valores).
 
 Não tem encaixes, só corte de contorno e gravação, então não depende da calibração de rasgo. Serve também em MDF 3 mm.
 
@@ -13,12 +13,12 @@ Não tem encaixes, só corte de contorno e gravação, então não depende da ca
 | Ziplock | 70 × 100 mm (70 = largura do zip) |
 | Linha do zip (`ZIP_DESC`) | 12 mm abaixo do topo, **estimado: medir no seu saquinho** |
 | Corpo da etiqueta | 60 × 82 mm (2 mm de folga de cada lado, 3 mm abaixo do zip) |
-| Aba | 36 mm de largura, aparece 11 mm acima do saquinho |
-| Gravação | valor com 3,6 mm de altura; cores com 1,6 mm, em 3 linhas |
-| Etiqueta inteira | 60 × 108 mm |
+| Aba | 30 mm de largura, aparece 8 mm acima do saquinho |
+| Gravação | valor com 4 mm de altura (fora do saquinho); cores com 1,8 mm, em 3 linhas embaixo (dentro) |
+| Etiqueta inteira | 60 × 105 mm |
 | Por chapa de 30 × 30 | 8 etiquetas |
 
-Toda a gravação fica nos 11 mm da aba que aparecem acima do saquinho.
+O script confere que o valor fica todo acima do topo do saquinho e que as cores não chegam na linha do zip.
 
 ## Arquivos
 
@@ -39,6 +39,7 @@ Gera `sob_demanda.svg` (fora do git). Notação: `4R7` = 4,7 Ω, `470` = 470 Ω,
 
 - **v1**: aba de 46 × 20 mm visíveis, cores em linha.
 - **v2**: acrílico 2 mm; aba menor (36 × 11 mm visíveis), cores empilhadas ao lado do valor.
+- **v3**: só o valor fica para fora (aba de 30 × 8 mm visíveis); cores empilhadas embaixo, por trás do plástico.
 
 ## Limitações
 
@@ -49,5 +50,6 @@ Gera `sob_demanda.svg` (fora do git). Notação: `4R7` = 4,7 Ω, `470` = 470 Ω,
 
 - [ ] Medir a distância do topo do saquinho até o zip e ajustar `ZIP_DESC`.
 - [ ] Testar potência e velocidade de corte e gravação no acrílico 2 mm e anotar em `maquina.md`.
-- [ ] Conferir se as cores com 1,6 mm de altura ficam legíveis gravadas no acrílico.
+- [ ] Gravação em acrílico **branco** tem pouco contraste (fica branco fosco). Testar numa etiqueta; se não der para ler, preencher com tinta/caneta e limpar o excesso, ou trocar a cor do acrílico.
+- [ ] Conferir se as cores com 1,8 mm de altura ficam legíveis.
 - [ ] Caixa para guardar os saquinhos (próximo passo).

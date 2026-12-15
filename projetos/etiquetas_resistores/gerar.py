@@ -32,12 +32,12 @@ SEAL = 3                 # solda lateral do saquinho
 
 BODY_W = BAG_W - 2 * SEAL - 4          # 60: folga de 2 mm de cada lado
 BODY_H = BAG_H - ZIP_DESC - 3 - 3      # 82: 3 mm abaixo do zip e 3 mm do fundo
-TAB_W = 36                              # largura da aba (passa pelo zip)
-TAB_OUT = 11                            # quanto a aba aparece acima do saquinho
-TAB_H = (ZIP_DESC + 3) + TAB_OUT        # 26: da borda de cima do corpo até o topo da aba
-VAL_H = 3.6                             # altura das maiúsculas do valor
-COR_H = 1.6                             # altura das maiúsculas das cores (3 linhas empilhadas)
-COR_LEAD = 2.6                          # distância entre as linhas das cores
+TAB_W = 30                              # largura da aba (passa pelo zip)
+TAB_OUT = 8                             # quanto a aba aparece acima do saquinho (só o valor)
+TAB_H = (ZIP_DESC + 3) + TAB_OUT        # 23: da borda de cima do corpo até o topo da aba
+VAL_H = 4.0                             # altura das maiúsculas do valor
+COR_H = 1.8                             # altura das maiúsculas das cores (3 linhas empilhadas)
+COR_LEAD = 2.8                          # distância entre as linhas das cores
 R_CORNER = 3
 R_JOIN = 2
 
@@ -94,16 +94,16 @@ def posiciona(g, x, base, w, alinha="centro"):
 
 
 def gravacao(v):
-    """valor à esquerda, as 3 cores empilhadas à direita, tudo na parte visível da aba"""
-    x0 = (BODY_W - TAB_W) / 2 + 2
-    w = TAB_W - 4
-    w_cor = 11.6
-    w_val = w - w_cor - 1.5
-    bloco = 2 * COR_LEAD + COR_H                       # altura do bloco de cores
-    topo = (TAB_OUT - bloco) / 2                       # centraliza na parte visível
-    val = posiciona(texto(formata(v), VAL_H), x0, topo + (bloco + VAL_H) / 2, w_val)
-    linhas = [posiciona(texto(c, COR_H), x0 + w_val + 1.5, topo + COR_H + i * COR_LEAD, w_cor, "esquerda")
+    """valor na parte da aba que fica para fora; as 3 cores empilhadas embaixo,
+    entre o topo do saquinho e o zip (lidas através do plástico)"""
+    x0 = (BODY_W - TAB_W) / 2 + 1.5
+    w = TAB_W - 3
+    val = posiciona(texto(formata(v), VAL_H), x0, (TAB_OUT + VAL_H) / 2, w)
+    topo = TAB_OUT + 1.5                               # 1,5 mm abaixo do topo do saquinho
+    linhas = [posiciona(texto(c, COR_H), x0, topo + COR_H + i * COR_LEAD, w)
               for i, c in enumerate(faixas(v).split())]
+    fim = topo + 2 * COR_LEAD + COR_H
+    assert fim <= TAB_OUT + ZIP_DESC - 1.5, "as cores invadem a linha do zip"
     return unary_union([val] + linhas)
 
 

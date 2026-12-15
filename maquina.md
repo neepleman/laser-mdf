@@ -13,7 +13,11 @@ Valores usados por todos os projetos. A fonte de verdade para o código é [`lib
 
 ## Acrílico 2 mm
 
-**Sem calibração ainda.** Os valores de encaixe abaixo (rasgo, kerf, furo de palito) são do MDF 3 mm e **não valem para o acrílico**. Antes de um projeto em acrílico com encaixe, rodar os testes de `teste_encaixe/` no acrílico.
+Acrílico **branco**. **Sem calibração ainda.** Os valores de encaixe abaixo (rasgo, kerf, furo de palito) são do MDF 3 mm e **não valem para o acrílico**.
+
+Teste de rasgo pronto: `teste_encaixe/teste_encaixe_acrilico2.svg` (1,6 a 2,3 mm), gerado com `python3 teste_encaixe/gerar.py 1.6 acrilico2`.
+
+Gravação em acrílico branco tem pouco contraste: testar antes e, se precisar, preencher com tinta.
 
 | Item | Valor |
 |---|---|
