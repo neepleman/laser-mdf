@@ -11,7 +11,16 @@ Valores usados por todos os projetos. A fonte de verdade para o código é [`lib
 | Margem da borda | 3 mm | |
 | Distância entre peças | 3 mm | |
 
-## Encaixe
+## Acrílico 2 mm
+
+**Sem calibração ainda.** Os valores de encaixe abaixo (rasgo, kerf, furo de palito) são do MDF 3 mm e **não valem para o acrílico**. Antes de um projeto em acrílico com encaixe, rodar os testes de `teste_encaixe/` no acrílico.
+
+| Item | Valor |
+|---|---|
+| Corte | _a preencher_ |
+| Gravação | _a preencher_ |
+
+## Encaixe (MDF 3 mm)
 
 | Item | Valor | Observação |
 |---|---|---|

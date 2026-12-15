@@ -1,6 +1,6 @@
 # laser-mdf
 
-Projetos paramétricos de corte a laser em MDF 3 mm, gerados por scripts Python.
+Projetos paramétricos de corte a laser (MDF 3 mm e acrílico 2 mm), gerados por scripts Python.
 
 Cada projeto gera os SVGs de corte já distribuídos nas chapas de 30 × 30 cm, mais imagens de prévia. Os valores da máquina e do material ficam centralizados, então uma recalibração vale para todos os projetos.
 
@@ -38,4 +38,4 @@ python3 teste_encaixe/furo_palito.py
 |---|---|---|---|
 | [Sapateira modular](projetos/sapateira/) | v3 | 4 por módulo | pronto para o primeiro corte |
 | [Suporte de latas](projetos/suporte_latas/) | v1 | 1 | pronto para o primeiro corte |
-| [Etiquetas de resistores](projetos/etiquetas_resistores/) | v1 | 11 (8 por chapa) ou sob demanda | aguardando medida do zip e teste de gravação |
+| [Etiquetas de resistores](projetos/etiquetas_resistores/) (acrílico 2 mm) | v2 | 11 (8 por chapa) ou sob demanda | aguardando medida do zip e teste de gravação |

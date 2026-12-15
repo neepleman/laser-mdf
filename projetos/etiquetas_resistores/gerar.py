@@ -1,5 +1,6 @@
 """
-Etiquetas para ziplock de resistores (MDF 3 mm).
+Etiquetas para ziplock de resistores (acrílico 2 mm; serve também em MDF 3 mm).
+Só corte de contorno e gravação, sem encaixes: não depende da calibração de rasgo.
 
 A chapinha vai dentro do ziplock de 7 x 10 cm; a aba passa pelo zip e fica para fora,
 com o valor e as cores das faixas gravados. Série E12, de 1 Ω a 10 MΩ (85 valores).
@@ -31,9 +32,12 @@ SEAL = 3                 # solda lateral do saquinho
 
 BODY_W = BAG_W - 2 * SEAL - 4          # 60: folga de 2 mm de cada lado
 BODY_H = BAG_H - ZIP_DESC - 3 - 3      # 82: 3 mm abaixo do zip e 3 mm do fundo
-TAB_W = 46                              # largura da aba (passa pelo zip)
-TAB_OUT = 20                            # quanto a aba aparece acima do saquinho
-TAB_H = (ZIP_DESC + 3) + TAB_OUT        # 35: da borda de cima do corpo até o topo da aba
+TAB_W = 36                              # largura da aba (passa pelo zip)
+TAB_OUT = 11                            # quanto a aba aparece acima do saquinho
+TAB_H = (ZIP_DESC + 3) + TAB_OUT        # 26: da borda de cima do corpo até o topo da aba
+VAL_H = 3.6                             # altura das maiúsculas do valor
+COR_H = 1.6                             # altura das maiúsculas das cores (3 linhas empilhadas)
+COR_LEAD = 2.6                          # distância entre as linhas das cores
 R_CORNER = 3
 R_JOIN = 2
 
@@ -79,28 +83,28 @@ def corpo():
     return fillet_concave(rounded(unary_union([body, tab]), R_CORNER), R_JOIN)
 
 
-def encaixa(g, x0, y0, w, h):
-    """escala o texto para caber em w x h (sem aumentar além da altura pedida) e centraliza"""
-    bx0, by0, bx1, by1 = g.bounds
+def posiciona(g, x, base, w, alinha="centro"):
+    """coloca o texto com a linha de base em y=base, reduzindo só se passar da largura w"""
+    bx0, _, bx1, _ = g.bounds
     k = min(1.0, w / (bx1 - bx0))
-    g = affinity.scale(g, k, k, origin=(bx0, by0))
-    bx0, by0, bx1, by1 = g.bounds
-    return affinity.translate(g, x0 + (w - (bx1 - bx0)) / 2 - bx0, y0 + (h - (by1 - by0)) / 2 - by0)
+    g = affinity.scale(g, k, k, origin=(0, 0))          # origem = início da linha de base
+    bx0, _, bx1, _ = g.bounds
+    dx = x - bx0 if alinha == "esquerda" else x + (w - (bx1 - bx0)) / 2 - bx0
+    return affinity.translate(g, dx, base)
 
 
 def gravacao(v):
-    x0 = (BODY_W - TAB_W) / 2 + 3
-    w = TAB_W - 6
-    val = encaixa(texto(formata(v), 6.5), x0, 2, w, 8)
-    cores = faixas(v)
-    linha = texto(cores, 2.6)
-    if linha.bounds[2] - linha.bounds[0] <= w:
-        cor = encaixa(linha, x0, 12, w, 4)
-    else:   # quebra em 2 linhas: 2 primeiras cores / multiplicador
-        a, b, c = cores.split()
-        cor = unary_union([encaixa(texto(f"{a} {b}", 2.6), x0, 11, w, 3.2),
-                           encaixa(texto(c, 2.6), x0, 15.2, w, 3.2)])
-    return unary_union([val, cor])
+    """valor à esquerda, as 3 cores empilhadas à direita, tudo na parte visível da aba"""
+    x0 = (BODY_W - TAB_W) / 2 + 2
+    w = TAB_W - 4
+    w_cor = 11.6
+    w_val = w - w_cor - 1.5
+    bloco = 2 * COR_LEAD + COR_H                       # altura do bloco de cores
+    topo = (TAB_OUT - bloco) / 2                       # centraliza na parte visível
+    val = posiciona(texto(formata(v), VAL_H), x0, topo + (bloco + VAL_H) / 2, w_val)
+    linhas = [posiciona(texto(c, COR_H), x0 + w_val + 1.5, topo + COR_H + i * COR_LEAD, w_cor, "esquerda")
+              for i, c in enumerate(faixas(v).split())]
+    return unary_union([val] + linhas)
 
 
 def chapa(vals, nome):
