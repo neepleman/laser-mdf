@@ -13,9 +13,14 @@ Valores usados por todos os projetos. A fonte de verdade para o código é [`lib
 
 ## Acrílico 2 mm
 
-Acrílico **branco**, chapa de **40 × 40 cm**. Perfil `ACRILICO2` em `lib/maquina.py`, com rasgo **provisório de 1,8 mm**. **Sem calibração ainda.** Os valores de encaixe abaixo (rasgo, kerf, furo de palito) são do MDF 3 mm e **não valem para o acrílico**.
+Acrílico **branco**, chapa de **40 × 40 cm**. Perfil `ACRILICO2` em `lib/maquina.py`, calibrado em 2026-12-15. Os valores da seção MDF abaixo (rasgo, kerf, furo de palito) **não valem para o acrílico**.
 
-Teste de rasgo pronto: `teste_encaixe/teste_encaixe_acrilico2.svg` (1,6 a 2,3 mm), gerado com `python3 teste_encaixe/gerar.py 1.6 acrilico2`.
+| Item | Valor | Observação |
+|---|---|---|
+| Rasgo desenhado (`SLOT_W`) | **1,6 mm** | entrou justo; foi o menor da régua, então não há teste abaixo disso |
+| Kerf (`KERF`) | ~0,4 mm (estimado) | kerf = espessura − 1,6, com espessura **nominal** de 2,0 mm (não medida) |
+
+Teste de rasgo: `teste_encaixe/teste_encaixe_acrilico2.svg` (1,6 a 2,3 mm), gerado com `python3 teste_encaixe/gerar.py 1.6 acrilico2`.
 
 Gravação em acrílico branco tem pouco contraste: testar antes e, se precisar, preencher com tinta.
 
@@ -50,6 +55,7 @@ _A preencher: modelo do laser, potência/velocidade/passadas usadas para cortar 
 |---|---|---|
 | 2026-12-03 | régua com rasgos de 2,6 a 3,3 mm | 2,6 ainda ficou um pouco largo → **2,5 mm** escolhido. Kerf ajustado de 0,15 para ~0,3 (estimativa). |
 | 2026-12-03 | régua com furos de 1,4 a 2,1 mm, palito de dente de madeira (~2 mm) | 1,8 entrou bem justo → **1,8 mm** escolhido. |
+| 2026-12-15 | acrílico branco 2 mm: régua com rasgos de 1,6 a 2,3 mm | 1,6 entrou justo → **1,6 mm** (`ACRILICO2.SLOT_W`). Kerf estimado ~0,4. |
 
 ### Como calibrar o furo do palito
 

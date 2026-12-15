@@ -12,14 +12,13 @@ Uso:
 
 Arquivo: vermelho = corte, preto preenchido = gravação, azul tracejado = contorno da chapa (não cortar).
 """
-import math
 import os
-import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from lib.maquina import SHEET, MARGIN, GAP
 from lib.encaixes import rounded, fillet_concave, texto, svg, check
+from lib.resistores import valores_e12, formata, faixas, parse
 
 from shapely.geometry import box
 from shapely.ops import unary_union
@@ -27,7 +26,7 @@ from shapely import affinity
 
 # ------------------------------------------------------------------ saquinho e chapinha (mm)
 BAG_W, BAG_H = 70, 100   # ziplock (largura do zip x altura)
-ZIP_DESC = 12            # distância do topo do saquinho até a linha do zip (MEDIR no seu)
+ZIP_DESC = 12            # distância do topo do saquinho até a linha do zip (medido: 12 mm)
 SEAL = 3                 # solda lateral do saquinho
 
 BODY_W = BAG_W - 2 * SEAL - 4          # 60: folga de 2 mm de cada lado
@@ -41,39 +40,7 @@ COR_LEAD = 2.8                          # distância entre as linhas das cores
 R_CORNER = 3
 R_JOIN = 2
 
-SERIE = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82]
-CORES = ["preto", "marrom", "vermelho", "laranja", "amarelo", "verde", "azul", "violeta", "cinza", "branco"]
-MULT = {-2: "prata", -1: "ouro", **{i: c for i, c in enumerate(CORES)}}
-
 OUT = os.path.dirname(os.path.abspath(__file__))
-
-
-def valores_e12():
-    vals = [m * 10 ** e / 10 for e in range(0, 7) for m in SERIE]     # 1,0 Ω ... 8,2 MΩ
-    return vals + [10e6]
-
-
-def formata(v):
-    for lim, esc, un in ((1e6, 1e6, "MΩ"), (1e3, 1e3, "kΩ"), (0, 1, "Ω")):
-        if v >= lim:
-            n = v / esc
-            s = f"{n:.0f}" if abs(n - round(n)) < 1e-9 else f"{n:.1f}".replace(".", ",")
-            return f"{s} {un}"
-
-
-def faixas(v):
-    e = math.floor(math.log10(v) + 1e-9)
-    m = round(v / 10 ** (e - 1))           # 2 algarismos significativos
-    return f"{CORES[m // 10]} {CORES[m % 10]} {MULT[e - 1]}"
-
-
-def parse(txt):
-    t = txt.strip().upper().replace(",", ".")
-    m = re.fullmatch(r"(\d+)([RKM])(\d*)", t)
-    if m:
-        mult = {"R": 1, "K": 1e3, "M": 1e6}[m[2]]
-        return float(f"{m[1]}.{m[3] or 0}") * mult
-    return float(t)
 
 
 def corpo():

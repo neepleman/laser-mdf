@@ -158,27 +158,46 @@ def painel_dedos(w, h, T, kerf, arestas):
 
 
 def empacota(pecas, sheet=SHEET):
-    """Empacotamento simples em prateleiras. pecas = lista de geometrias.
-    Tenta cada peça deitada ou em pé. Devolve a lista posicionada, ou None se não couber."""
+    """Empacotamento simples em prateleiras. pecas = lista de geometrias, ou de pares
+    (corte, gravação) para a gravação acompanhar a peça (gravação pode ser None).
+    Tenta cada peça deitada ou em pé. Devolve a lista posicionada no mesmo formato, ou None."""
     from shapely import affinity as _af
     util = sheet - 2 * MARGIN
-    ordem = sorted(pecas, key=lambda g: -max(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]))
+
+    def par(p):
+        return p if isinstance(p, tuple) else (p, None)
+
+    def move(p, x, y):
+        g, e = p
+        minx, miny = g.bounds[:2]
+        return (_af.translate(g, x - minx, y - miny),
+                None if e is None else _af.translate(e, x - minx, y - miny))
+
+    def gira(p):
+        g, e = p
+        c = g.centroid
+        return (_af.rotate(g, 90, origin=c), None if e is None else _af.rotate(e, 90, origin=c))
+
+    ordem = sorted(pecas, key=lambda p: -max(par(p)[0].bounds[2] - par(p)[0].bounds[0],
+                                             par(p)[0].bounds[3] - par(p)[0].bounds[1]))
     x, y, alt, out = MARGIN, MARGIN, 0, []
-    for g in ordem:
-        opcoes = [g, _af.rotate(g, 90, origin="centroid")]
-        colocado = False
+    for p in ordem:
+        tupla = isinstance(p, tuple)
+        opcoes = [par(p), gira(par(p))]
+        colocado = None
         for op in opcoes:
-            bw, bh = op.bounds[2] - op.bounds[0], op.bounds[3] - op.bounds[1]
+            bw, bh = op[0].bounds[2] - op[0].bounds[0], op[0].bounds[3] - op[0].bounds[1]
             if x + bw <= MARGIN + util and y + bh <= MARGIN + util:
-                out.append(at(op, x, y)); x += bw + GAP; alt = max(alt, bh); colocado = True
+                colocado = move(op, x, y); x += bw + GAP; alt = max(alt, bh)
                 break
-        if not colocado:
+        if colocado is None:
             x, y, alt = MARGIN, y + alt + GAP, 0
             for op in opcoes:
-                bw, bh = op.bounds[2] - op.bounds[0], op.bounds[3] - op.bounds[1]
+                bw, bh = op[0].bounds[2] - op[0].bounds[0], op[0].bounds[3] - op[0].bounds[1]
                 if bw <= util and y + bh <= MARGIN + util:
-                    out.append(at(op, x, y)); x += bw + GAP; alt = bh; colocado = True
+                    colocado = move(op, x, y); x += bw + GAP; alt = bh
                     break
-        if not colocado:
+        if colocado is None:
             return None
+        out.append(colocado if tupla else colocado[0])
     return out

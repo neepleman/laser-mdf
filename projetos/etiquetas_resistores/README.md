@@ -11,7 +11,7 @@ Não tem encaixes, só corte de contorno e gravação, então não depende da ca
 | Item | Valor |
 |---|---|
 | Ziplock | 70 × 100 mm (70 = largura do zip) |
-| Linha do zip (`ZIP_DESC`) | 12 mm abaixo do topo, **estimado: medir no seu saquinho** |
+| Linha do zip (`ZIP_DESC`) | 12 mm abaixo do topo (medido) |
 | Corpo da etiqueta | 60 × 82 mm (2 mm de folga de cada lado, 3 mm abaixo do zip) |
 | Aba | 30 mm de largura, aparece 8 mm acima do saquinho |
 | Gravação | valor com 4 mm de altura (fora do saquinho); cores com 1,8 mm, em 3 linhas embaixo (dentro) |
@@ -48,8 +48,8 @@ Gera `sob_demanda.svg` (fora do git). Notação: `4R7` = 4,7 Ω, `470` = 470 Ω,
 
 ## Pendências
 
-- [ ] Medir a distância do topo do saquinho até o zip e ajustar `ZIP_DESC`.
+- [x] Medir a distância do topo do saquinho até o zip: 12 mm, igual ao estimado.
 - [ ] Testar potência e velocidade de corte e gravação no acrílico 2 mm e anotar em `maquina.md`.
 - [ ] Gravação em acrílico **branco** tem pouco contraste (fica branco fosco). Testar numa etiqueta; se não der para ler, preencher com tinta/caneta e limpar o excesso, ou trocar a cor do acrílico.
 - [ ] Conferir se as cores com 1,8 mm de altura ficam legíveis.
-- [ ] Caixa para guardar os saquinhos (próximo passo).
+- [x] Caixa para guardar os saquinhos: [caixa_resistores](../caixa_resistores/).

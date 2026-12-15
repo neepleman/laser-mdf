@@ -41,8 +41,9 @@ class Material:
 
 
 MDF3 = Material("MDF 3 mm", T=T, SLOT_W=SLOT_W, SHEET=SHEET, calibrado=True, KERF=KERF)
-ACRILICO2 = Material("acrílico branco 2 mm", T=2.0, SLOT_W=1.8, SHEET=400, calibrado=False,
-                     nota="SLOT_W provisório: cortar teste_encaixe/teste_encaixe_acrilico2.svg e atualizar")
+ACRILICO2 = Material("acrílico branco 2 mm", T=2.0, SLOT_W=1.6, SHEET=400, calibrado=True,
+                     nota="calibrado em 2026-12-15 (régua 1,6–2,3: 1,6 entrou justo). "
+                          "T = 2,0 nominal, não medido: se a chapa tiver outra espessura, o kerf muda")
 
 # --- estimativas
 MDF_KG_M2 = 2.2           # peso aproximado do MDF 3 mm

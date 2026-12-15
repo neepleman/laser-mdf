@@ -1,8 +1,8 @@
 # Caixa modular de resistores
 
-Caixa de **acrílico branco 2 mm** para os saquinhos das [etiquetas de resistores](../etiquetas_resistores/). Cada módulo guarda **uma década da série E12** (12 saquinhos em pé, numa fileira). Os módulos ficam lado a lado e a coleção cresce conforme você corta.
+Caixa de **acrílico branco 2 mm** para os saquinhos das [etiquetas de resistores](../etiquetas_resistores/). Cada módulo guarda **uma década da série E12**: 12 saquinhos em pé, numa fileira. O módulo de 1 MΩ leva também o 10 MΩ, com 13 saquinhos. A década vem **gravada na parede da frente**. Os módulos ficam lado a lado, e a coleção cresce conforme você corta.
 
-> **Não corte antes de calibrar o acrílico.** O encaixe usa um rasgo de 1,8 mm **provisório**. Corte `teste_encaixe/teste_encaixe_acrilico2.svg`, me diga qual rasgo ficou justo e o arquivo é regenerado.
+Rasgo do acrílico calibrado em 1,6 mm (2026-12-15, ver [`maquina.md`](../../maquina.md)).
 
 ![módulo](preview_3d.png)
 
@@ -10,29 +10,46 @@ Caixa de **acrílico branco 2 mm** para os saquinhos das [etiquetas de resistore
 
 | Item | Valor |
 |---|---|
-| Módulo (externo) | 134 × 78 × 80 mm |
+| Módulo (externo) | 134 × 78 × 80 mm (o de 1 MΩ – 10 MΩ tem 144 mm) |
 | Interno | 130 × 74 mm (saquinho de 70 mm + 2 mm de folga de cada lado) |
 | Altura da parede | 80 mm (o saquinho tem 100 mm; o topo e a aba ficam para fora) |
 | Saquinhos por módulo | 12, com até 10 mm cada |
 | Módulos por chapa de 40 × 40 | 2 |
 
-Espessura do saquinho cheio, medida pelo usuário: normalmente até 8 mm, média de 10 mm e até 15 mm quando muito cheio. O projeto usa **10 mm** (`BAG_T`). Com saquinhos de 15 mm, cabem 8 por módulo.
+Espessura do saquinho: **10 mm** (`BAG_T`, confirmado pelo usuário). Normalmente fica até 8 mm e chega a 15 mm quando está muito cheio. Com saquinhos de 15 mm, cabem 8 por módulo.
+
+## Gravação da frente
+
+A frente tem o valor inicial da década em letra grande (14 mm) e a faixa completa embaixo (ex.: **1 kΩ** e "1 kΩ – 8,2 kΩ").
+
+- No SVG, o texto aparece **de cabeça para baixo**. Isso é proposital: o fundo da parede (o lado com dedos) fica em cima na chapa. Monte com os dedos para baixo e a face gravada para fora, e o texto fica em pé.
+- A parede da frente é igual à de trás, só que gravada. As duas encaixam dos dois lados.
+- No acrílico **branco** a gravação tem pouco contraste. Se ficar difícil de ler, passe tinta ou caneta permanente na gravação e limpe o excesso com álcool.
 
 ## Construção
 
 - Base, 2 paredes longas e 2 curtas, com **encaixe de dedos** nos cantos e no fundo.
 - Os dedos são desenhados com o kerf do material (`lib/maquina.py`, perfil `ACRILICO2`), para encaixar justo.
-- `FILEIRAS = 2` gera um módulo de 2 décadas lado a lado, com divisória no meio (como na imagem de referência).
+- Com `FILEIRAS = 2`, o script gera um módulo de 2 décadas lado a lado, com divisória no meio e sem gravação.
 
 ## Arquivos
 
-- `modulo.svg`: 1 módulo.
-- `chapa_cheia.svg`: 2 módulos numa chapa de 40 × 40.
+- `modulos/modulo_<década>.svg`: um módulo por década (`1`, `10`, `100`, `1k`, `10k`, `100k`, `1M`).
+- `chapas/chapa_<a>_<b>.svg`: dois módulos por chapa de 40 × 40, no total de 4 chapas. A última leva só o de 1 MΩ.
+- Sob demanda: `python3 projetos/caixa_resistores/gerar.py 1k 100k` gera `sob_demanda.svg` com os módulos dessas décadas (até 2). Esse arquivo não vai para o git.
+
+Os valores que vêm da série E12 (décadas, formatação) estão em `lib/resistores.py`, compartilhados com as etiquetas.
 
 ![chapa](preview_chapa.png)
 
+## Histórico
+
+- **v1**: módulo genérico de 12 saquinhos, rasgo provisório de 1,8 mm.
+- **v2**: rasgo calibrado (1,6 mm); um arquivo por década com a década gravada na frente; o módulo de 1 MΩ leva o 10 MΩ (13 saquinhos).
+
 ## Pendências
 
-- [ ] Calibrar o rasgo do acrílico 2 mm (`ACRILICO2.SLOT_W` em `lib/maquina.py`).
-- [ ] Gravar a década na parede da frente (ex.: "1 kΩ – 8,2 kΩ")?
+- [x] Calibrar o rasgo do acrílico 2 mm: 1,6 mm.
+- [x] Gravar a década na parede da frente.
+- [ ] Testar potência e velocidade de corte e gravação no acrílico e anotar em `maquina.md`.
 - [ ] Unir módulos vizinhos (pinos ou ímãs)?
