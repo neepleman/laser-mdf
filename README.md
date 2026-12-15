@@ -43,5 +43,5 @@ python3 teste_encaixe/teste_dedos.py acrilico2
 |---|---|---|---|
 | [Sapateira modular](projetos/sapateira/) | v3 | 4 por módulo | pronto para o primeiro corte |
 | [Suporte de latas](projetos/suporte_latas/) | v1 | 1 | pronto para o primeiro corte |
-| [Etiquetas de resistores](projetos/etiquetas_resistores/) (acrílico 2 mm) | v5 | 4 (24 por chapa 40×40) ou sob demanda | saquinho medido (114 mm); falta teste de gravação |
+| [Etiquetas de resistores](projetos/etiquetas_resistores/) (acrílico 2 mm) | v5 | 5 (18 por chapa 40×40) ou sob demanda | saquinho medido (114 mm); falta teste de gravação |
 | [Caixa modular de resistores](projetos/caixa_resistores/) (acrílico 2 mm) | v2 | 4 (2 módulos por chapa, 1 por década) | **aguardando teste de dedos** (0,4 não encaixou) |

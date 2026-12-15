@@ -50,7 +50,7 @@ ACRILICO2 = Material("acrílico branco 2 mm", T=2.0, SLOT_W=1.6, SHEET=400, cali
                      nota="calibrado em 2026-12-15 (régua 1,6–2,3: 1,6 entrou justo). "
                           "T = 2,0 nominal, não medido: se a chapa tiver outra espessura, o kerf muda",
                      KERF_DEDO=0.4, dedo_calibrado=False,
-                     nota_dedo="KERF_DEDO provisório: dedos com 0,4 não encaixaram (2026-12-15). "
+                     nota_dedo="KERF_DEDO provisório: com 0,4 os dentes ficaram apertados e não entraram (2026-12-15). "
                                "Cortar teste_encaixe/teste_dedos_acrilico2.svg e atualizar")
 
 # --- estimativas

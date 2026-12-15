@@ -10,7 +10,8 @@ Atualize KERF_DEDO no perfil do material em lib/maquina.py e o histórico em maq
 Quanto MAIOR o número, mais apertado (os dedos são desenhados mais largos).
 
 Uso:  python3 teste_encaixe/teste_dedos.py [material] [inicial] [passo]
-      padrão: acrilico2, de 0,00 a 0,55 de 0,05 em 0,05 -> teste_dedos_acrilico2.svg
+      padrão: acrilico2, de 0,00 a 0,33 de 0,03 em 0,03 -> teste_dedos_acrilico2.svg
+      (no acrílico 2 mm, 0,40 ficou apertado: os dentes não entraram)
 """
 import os
 import sys
@@ -24,7 +25,7 @@ from lib.encaixes import painel_dedos, svg, texto, check
 nome = sys.argv[1] if len(sys.argv) > 1 else "acrilico2"
 MAT = {"acrilico2": maquina.ACRILICO2, "mdf3": maquina.MDF3}[nome]
 inicial = float(sys.argv[2]) if len(sys.argv) > 2 else 0.0
-passo = float(sys.argv[3]) if len(sys.argv) > 3 else 0.05
+passo = float(sys.argv[3]) if len(sys.argv) > 3 else 0.03
 N = 12
 VALORES = [round(inicial + passo * i, 3) for i in range(N)]
 

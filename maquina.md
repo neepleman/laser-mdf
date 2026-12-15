@@ -19,7 +19,7 @@ Acrílico **branco**, chapa de **40 × 40 cm**. Perfil `ACRILICO2` em `lib/maqui
 |---|---|---|
 | Rasgo desenhado (`SLOT_W`) | **1,6 mm** | entrou justo; foi o menor da régua, então não há teste abaixo disso |
 | Kerf (`KERF`) | ~0,4 mm (estimado) | kerf = espessura − 1,6, com espessura **nominal** de 2,0 mm (não medida) |
-| Compensação dos dedos (`KERF_DEDO`) | **0,4 provisório, não encaixou** | calibrar com `teste_encaixe/teste_dedos_acrilico2.svg` |
+| Compensação dos dedos (`KERF_DEDO`) | **0,4 provisório: apertado, não entrou** | calibrar com `teste_encaixe/teste_dedos_acrilico2.svg` |
 
 Teste de rasgo: `teste_encaixe/teste_encaixe_acrilico2.svg` (1,6 a 2,3 mm), gerado com `python3 teste_encaixe/gerar.py 1.6 acrilico2`.
 
@@ -59,7 +59,7 @@ _A preencher: modelo do laser, potência/velocidade/passadas usadas para cortar 
 | 2026-12-03 | régua com rasgos de 2,6 a 3,3 mm | 2,6 ainda ficou um pouco largo → **2,5 mm** escolhido. Kerf ajustado de 0,15 para ~0,3 (estimativa). |
 | 2026-12-03 | régua com furos de 1,4 a 2,1 mm, palito de dente de madeira (~2 mm) | 1,8 entrou bem justo → **1,8 mm** escolhido. |
 | 2026-12-15 | acrílico branco 2 mm: régua com rasgos de 1,6 a 2,3 mm | 1,6 entrou justo → **1,6 mm** (`ACRILICO2.SLOT_W`). Kerf estimado ~0,4. |
-| 2026-12-15 | acrílico branco 2 mm: caixa de resistores v2, dedos compensados com 0,4 | **dedos não encaixaram** → criado o teste de dedos (`KERF_DEDO`) |
+| 2026-12-15 | acrílico branco 2 mm: caixa de resistores v2, dedos compensados com 0,4 | **dentes apertados, não entraram** → o valor certo é menor que 0,4; criado o teste de dedos (`KERF_DEDO`), de 0,00 a 0,33 |
 
 ### Como calibrar o furo do palito
 
@@ -69,9 +69,9 @@ _A preencher: modelo do laser, potência/velocidade/passadas usadas para cortar 
 
 ### Como calibrar os dedos (caixas)
 
-1. `python3 teste_encaixe/teste_dedos.py acrilico2` (ou `mdf3`): 12 pares com 5 dedos de 10 mm, compensação de 0,00 a 0,55 mm, gravada em cada peça.
+1. `python3 teste_encaixe/teste_dedos.py acrilico2` (ou `mdf3`): 12 pares com 5 dedos de 10 mm, compensação de 0,00 a 0,33 mm (passo 0,03; dá para mudar início e passo nos argumentos), gravada em cada peça.
 2. Encaixe cada par em L, como o canto da caixa. Número **maior** = mais apertado.
-3. O par que fecha justo, com pressão de dedo, dá o `KERF_DEDO`. Se o melhor estiver numa ponta da régua, rode de novo com outro início: `python3 teste_encaixe/teste_dedos.py acrilico2 0.5`.
+3. O par que fecha justo, com pressão de dedo, dá o `KERF_DEDO`. Se o melhor estiver numa ponta da régua, rode de novo com outro início: `python3 teste_encaixe/teste_dedos.py acrilico2 0.3 0.02`.
 4. Atualize o perfil em `lib/maquina.py` (`KERF_DEDO=..., dedo_calibrado=True`), esta tabela, e rode o `gerar.py` da caixa.
 
 ### Como recalibrar o rasgo

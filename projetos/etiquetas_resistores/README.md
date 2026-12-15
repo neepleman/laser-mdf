@@ -12,18 +12,18 @@ Não tem encaixes, só corte de contorno e gravação, então não depende da ca
 |---|---|
 | Ziplock | 70 × 114 mm (70 = largura do zip; 100 mm do fundo até o zip) |
 | Zip (`ZIP_DESC`, `ZIP_LARG`) | começa 12 mm abaixo do topo, faixa de ~2 mm (medido) |
-| Corpo da etiqueta | 45 × 94 mm (centralizado no saquinho, 3 mm abaixo do zip, 3 mm do fundo) |
-| Aba | 30 mm de largura, aparece 8 mm acima do saquinho |
+| Corpo da etiqueta | 60 × 94 mm (2 mm de folga de cada lado, 3 mm abaixo do zip, 3 mm do fundo) |
+| Aba | 24 mm de largura, aparece 8 mm acima do saquinho |
 | Gravação | valor com 4 mm de altura (fora do saquinho); cores com 1,8 mm, em 3 linhas embaixo (dentro) |
-| Etiqueta inteira | 45 × 119 mm |
-| Por chapa de 40 × 40 | 24 etiquetas (2 décadas por chapa) |
+| Etiqueta inteira | 60 × 119 mm |
+| Por chapa de 40 × 40 | 18 etiquetas |
 
 O script confere que o valor fica todo acima do topo do saquinho e que as cores não chegam na linha do zip.
 
 ## Arquivos
 
-- `chapas/chapa_01.svg` … `chapa_04.svg`: todos os 85 valores, em ordem. Veja [`chapas/INDICE.md`](chapas/INDICE.md).
-- Sob demanda, só os valores que você precisa (até 24 por chapa):
+- `chapas/chapa_01.svg` … `chapa_05.svg`: todos os 85 valores, em ordem. Veja [`chapas/INDICE.md`](chapas/INDICE.md).
+- Sob demanda, só os valores que você precisa (até 18 por chapa):
 
 ```bash
 python3 projetos/etiquetas_resistores/gerar.py 4k7 10k 220 1M
@@ -41,7 +41,7 @@ Gera `sob_demanda.svg` (fora do git). Notação: `4R7` = 4,7 Ω, `470` = 470 Ω,
 - **v2**: acrílico 2 mm; aba menor (36 × 11 mm visíveis), cores empilhadas ao lado do valor.
 - **v3**: só o valor fica para fora (aba de 30 × 8 mm visíveis); cores empilhadas embaixo, por trás do plástico.
 - **v4**: saquinho medido (114 mm de altura total, 100 mm do fundo até o zip): corpo de 82 → 94 mm, que antes ficava baixo demais. Chapas de 40 × 40.
-- **v5**: etiqueta mais estreita: corpo de 60 → 45 mm. Cabem 24 por chapa (4 chapas).
+- **v5**: aba do valor mais estreita: 30 → 24 mm. O corpo continua com 60 mm. 18 por chapa (5 chapas).
 
 ## Limitações
 

@@ -8,7 +8,7 @@ com o valor e as cores das faixas gravados. Série E12, de 1 Ω a 10 MΩ (85 val
 Uso:
   python3 projetos/etiquetas_resistores/gerar.py              -> todas as chapas (chapas/chapa_01.svg ...)
   python3 projetos/etiquetas_resistores/gerar.py 4k7 10k 1M   -> sob_demanda.svg só com esses valores
-     (notação: 4R7 = 4,7 Ω, 470 = 470 Ω, 4k7 = 4,7 kΩ, 1M = 1 MΩ; até 24 por chapa de 40 x 40)
+     (notação: 4R7 = 4,7 Ω, 470 = 470 Ω, 4k7 = 4,7 kΩ, 1M = 1 MΩ; até 18 por chapa de 40 x 40)
 
 Arquivo: vermelho = corte, preto preenchido = gravação, azul tracejado = contorno da chapa (não cortar).
 """
@@ -32,9 +32,9 @@ ZIP_DESC = 12            # do topo do saquinho até o zip (medido: 12 mm)
 ZIP_LARG = BAG_H - 100 - ZIP_DESC   # 2: largura da faixa do zip
 SEAL = 3                 # solda lateral do saquinho
 
-BODY_W = 45                             # largura do corpo (saquinho tem 70 - 2 x 3 de solda = 64 livres)
+BODY_W = BAG_W - 2 * SEAL - 4          # 60: folga de 2 mm de cada lado
 BODY_H = BAG_H - ZIP_DESC - ZIP_LARG - 3 - 3   # 94: 3 mm abaixo do zip e 3 mm do fundo
-TAB_W = 30                              # largura da aba (passa pelo zip)
+TAB_W = 24                              # largura da aba (passa pelo zip); o valor mais largo tem ~21 mm
 TAB_OUT = 8                             # quanto a aba aparece acima do saquinho (só o valor)
 TAB_H = (ZIP_DESC + ZIP_LARG + 3) + TAB_OUT   # 25: da borda de cima do corpo até o topo da aba
 VAL_H = 4.0                             # altura das maiúsculas do valor

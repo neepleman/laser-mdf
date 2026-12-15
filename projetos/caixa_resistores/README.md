@@ -2,7 +2,7 @@
 
 Caixa de **acrílico branco 2 mm** para os saquinhos das [etiquetas de resistores](../etiquetas_resistores/). Cada módulo guarda **uma década da série E12**: 12 saquinhos em pé, numa fileira. O módulo de 1 MΩ leva também o 10 MΩ, com 13 saquinhos. A década vem **gravada na parede da frente**. Os módulos ficam lado a lado, e a coleção cresce conforme você corta.
 
-> **Não corte antes do teste de dedos.** A v2 foi cortada com os dedos compensados em 0,4 mm (o kerf do teste de rasgo) e **não encaixou**. Corte `teste_encaixe/teste_dedos_acrilico2.svg` (compensação de 0,00 a 0,55 mm), me diga qual par fechou justo e eu regenero os arquivos. Ver [`maquina.md`](../../maquina.md).
+> **Não corte antes do teste de dedos.** A v2 foi cortada com os dedos compensados em 0,4 mm (o kerf do teste de rasgo) e os dentes ficaram **apertados, não entraram**. Corte `teste_encaixe/teste_dedos_acrilico2.svg` (compensação de 0,00 a 0,33 mm), me diga qual par fechou justo e eu regenero os arquivos. Ver [`maquina.md`](../../maquina.md).
 
 ![módulo](preview_3d.png)
 
@@ -51,6 +51,6 @@ Os valores que vêm da série E12 (décadas, formatação) estão em `lib/resist
 
 - [x] Calibrar o rasgo do acrílico 2 mm: 1,6 mm.
 - [x] Gravar a década na parede da frente.
-- [ ] Calibrar a compensação dos dedos (`ACRILICO2.KERF_DEDO`) com `teste_encaixe/teste_dedos_acrilico2.svg`. O valor 0,4 não encaixou.
+- [ ] Calibrar a compensação dos dedos (`ACRILICO2.KERF_DEDO`) com `teste_encaixe/teste_dedos_acrilico2.svg`. Com 0,4 ficou apertado.
 - [ ] Testar potência e velocidade de corte e gravação no acrílico e anotar em `maquina.md`.
 - [ ] Unir módulos vizinhos (pinos ou ímãs)?
