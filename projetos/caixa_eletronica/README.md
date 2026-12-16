@@ -8,11 +8,15 @@ Fase atual: **modelo em imagem**. Os arquivos de corte, o gabarito de chanfro e 
 
 ## Conceito
 
-- **Estrutura sanduíche.** Fundo e tampa em acrílico **4 mm**, sobrando 3 mm além das paredes.
+- **Estrutura sanduíche.** Fundo e tampa com 4 mm, sobrando 3 mm além das paredes. Cada um é feito de **2 camadas de acrílico 2 mm coladas**:
+  - a de dentro tem os rasgos onde entram as abas;
+  - a de fora é lisa.
+
+  Por fora só aparecem acrílico e as cabeças dos parafusos. A camada de dentro é 1 mm menor, o que esconde a emenda e faz uma linha de sombra fina na borda.
 - **Paredes.** São 8 peças de acrílico **2 mm**: 4 lados e 4 diagonais. Cada uma tem abas que entram em rasgos do fundo e da tampa.
 - **Quinas.** Todas são chanfradas a **22,5°** em cada borda; os dois chanfros fecham os 45° do canto. Como todo canto vira 45°, um só gabarito serve para todas as peças.
 - **Fixação sem espaçadores.** Atrás de cada diagonal há uma **nervura vertical de acrílico 4 mm**, encaixada no fundo e na tampa. Fundo e tampa são parafusados nelas com **parafuso M3 × 16 + porca M3** presa num "T" cortado na nervura (rasgo do parafuso + bolso da porca). É a **tampa parafusada**: para abrir, solte 4 parafusos.
-- **Paredes presas por rasgos passantes.** As abas das paredes e das nervuras atravessam os 4 mm do fundo e da tampa e ficam rentes por fora. Não há rebaixo, então nada depende da profundidade do corte. Com a tampa apertada, as paredes não saem: o rasgo segura para os lados e a tampa segura para cima. As nervuras também apoiam as diagonais por dentro.
+- **Paredes presas por rasgos escondidos.** As abas das paredes e das nervuras têm 2 mm e atravessam só a camada de dentro. A camada de fora cobre tudo. O resultado é o mesmo de um rebaixo, mas sem depender da profundidade do corte. Com a tampa apertada, as paredes não saem: o rasgo segura para os lados e a tampa segura para cima. As nervuras também apoiam as diagonais por dentro.
 - **Acabamento.** O chanfro come só ~0,8 mm da face de dentro do acrílico de 2 mm. A face de fora fica com a medida cheia.
 
 ![explodida](preview_explodida.png)
@@ -48,8 +52,10 @@ Há uma alternativa com a micro retífica na base, se ela inclinar e tiver um ta
 
 - [x] Altura de 78 mm e chanfro de 15 mm confirmados.
 - [x] Sem espaçadores: nervuras com parafuso M3 + porca no "T".
-- [ ] Tampa com as pontas das abas aparecendo (rentes) ou tampa em 2 camadas de 2 mm (a de baixo com rasgos, a de cima lisa, coladas) para esconder?
+- [x] Por fora só acrílico e parafusos: fundo e tampa em 2 camadas de 2 mm coladas.
+- [ ] Rebaixo por gravação (opcional, no futuro): régua de profundidade para ver se dá para controlar.
+- [ ] Nervuras: acrílico 4 mm (precisa calibrar) ou 2 camadas de 2 mm coladas?
 - [ ] Definir os recortes: conectores, botões, ventilação e a furação das placas no fundo.
-- [ ] Perfil `ACRILICO4` em `lib/maquina.py` e réguas de rasgo para o acrílico 4 mm, com o rasgo para as abas das paredes de 2 mm. **Não cortar antes do teste.**
+- [ ] Régua de teste: rasgo (em 2 mm) para a aba de 4 mm da nervura, e o "T" com a porca. **Não cortar antes do teste.**
 - [ ] Gabarito de chanfro de 22,5°.
 - [ ] Arquivos de corte.

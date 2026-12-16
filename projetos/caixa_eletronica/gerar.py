@@ -3,13 +3,14 @@ Caixa padrão para projetos de eletrônica: retângulo com cantos chanfrados (oc
 toda em acrílico preto brilhante.
 
 Estrutura "sanduíche":
-  - fundo e tampa em acrílico 4 mm, sobrando ABA mm além das paredes;
+  - fundo e tampa com 4 mm (2 camadas de 2 mm), sobrando ABA mm além das paredes;
   - 8 paredes de acrílico 2 mm (4 lados + 4 diagonais), com abas que entram em rasgos do fundo
     e da tampa; as quinas são chanfradas a 22,5° (cada canto vira 45°), lixadas com gabarito;
   - 4 nervuras verticais de acrílico 4 mm, uma atrás de cada diagonal, encaixadas no fundo e na
     tampa; fundo e tampa são parafusados nelas com parafuso M3 + porca presa num "T" cortado na
     nervura (sem espaçadores);
-  - rasgos passantes (sem rebaixo): não depende de controlar profundidade de corte.
+  - fundo e tampa em 2 camadas de 2 mm coladas: a de dentro tem os rasgos, a de fora é lisa.
+    Por fora só aparecem acrílico e as cabeças dos parafusos, sem depender de rebaixo.
 
 Fase atual: MODELO (só imagens). Os arquivos de corte, o gabarito de chanfro e as réguas de
 calibração do acrílico 4 mm vêm depois de aprovar o modelo.
@@ -23,7 +24,9 @@ import os
 W, D = 180, 140       # fundo/tampa: medida externa total da caixa
 C = 15                # cateto do chanfro dos cantos (na placa); diagonal ~ C * 1,41
 ABA = 3               # quanto fundo e tampa sobram além das paredes
-T4 = 4.0              # fundo e tampa (acrílico 4 mm)
+T4 = 4.0              # fundo e tampa: 2 camadas de acrílico 2 mm coladas (4 mm no total)
+CAM = 2.0             # espessura de cada camada (a de fora é lisa; a de dentro tem os rasgos)
+DEGRAU = 1.0          # a camada de dentro fica 1 mm menor: esconde a emenda e dá uma linha de sombra
 T2 = 2.0              # paredes (acrílico 2 mm)
 H_IN = 70             # altura das paredes entre as placas (A CONFIRMAR); altura total = H_IN + 2*T4
 NERV_L = 22           # quanto a nervura entra para dentro da caixa, a partir da diagonal
@@ -59,6 +62,7 @@ def recua(pts, dist):
 
 
 PLACA = contorno(W, D, C)
+PLACA_INT = recua(PLACA, DEGRAU)        # camada de dentro do fundo e da tampa
 PAREDE_EXT = recua(PLACA, ABA)          # face de fora das paredes
 PAREDE_INT = recua(PAREDE_EXT, T2)      # face de dentro
 
@@ -139,7 +143,9 @@ def cena(ax, explode=0.0):
     preto = (0.07, 0.07, 0.08)
     grupos = []
     # fundo
-    grupos.append((prisma(PLACA, -explode * 0.4, T4 - explode * 0.4), preto, 1.0))
+    dz = -explode * 0.4
+    grupos.append((prisma(PLACA, dz, CAM + dz), preto, 1.0))
+    grupos.append((prisma(PLACA_INT, CAM + dz, T4 + dz), preto, 1.0))
     # paredes (trapézios no topo = chanfro de 22,5° em cada borda)
     n = len(PAREDE_EXT)
     for i in range(n):
@@ -161,7 +167,8 @@ def cena(ax, explode=0.0):
             grupos.append((cilindro(cx, cy, 2.75, T4 + H_IN + explode * 1.1 + PARAF_L,
                                     T4 + H_IN + explode * 1.1 + PARAF_L + 3), (0.7, 0.7, 0.7), 1.0))
     # tampa
-    grupos.append((prisma(PLACA, T4 + H_IN + explode, H_TOT + explode), preto, 1.0))
+    grupos.append((prisma(PLACA_INT, T4 + H_IN + explode, T4 + H_IN + CAM + explode), preto, 1.0))
+    grupos.append((prisma(PLACA, T4 + H_IN + CAM + explode, H_TOT + explode), preto, 1.0))
     for faces, cor, a in grupos:
         pc = Poly3DCollection(faces, facecolors=sombreia(faces, cor), edgecolors=(0.45, 0.45, 0.5),
                               linewidths=0.5, alpha=a)
@@ -245,14 +252,15 @@ def preview_nervura():
     L, H = NERV_L, H_IN
     x0 = 6                                    # diagonal (2 mm) à esquerda, nervura à direita
     # placas (corte), com rasgo passante onde entra a aba da nervura
-    for y in (0, T4 + H):
-        a1.add_patch(Rectangle((-4, y), x0 + L + 14, T4, fc="#444", ec="k"))
+    for y_ext, y_int in ((0, CAM), (T4 + H + CAM, T4 + H)):
+        a1.add_patch(Rectangle((-4, y_ext), x0 + L + 14, CAM, fc="#444", ec="k"))
+        a1.add_patch(Rectangle((-3, y_int), x0 + L + 12, CAM, fc="#5a5a5a", ec="k"))
     a1.add_patch(Rectangle((x0 - T2, T4), T2, H, fc=preto, ec="k"))            # parede diagonal
     a1.text(x0 - T2 - 1, T4 + H / 2, "parede diagonal 2 mm", rotation=90, ha="right", va="center", fontsize=8)
     # nervura com abas
     ab0, ab1 = 4, L - 4
-    pts = [(x0, T4), (x0 + ab0, T4), (x0 + ab0, 0), (x0 + ab1, 0), (x0 + ab1, T4), (x0 + L, T4),
-           (x0 + L, T4 + H), (x0 + ab1, T4 + H), (x0 + ab1, 2 * T4 + H), (x0 + ab0, 2 * T4 + H),
+    pts = [(x0, T4), (x0 + ab0, T4), (x0 + ab0, CAM), (x0 + ab1, CAM), (x0 + ab1, T4), (x0 + L, T4),
+           (x0 + L, T4 + H), (x0 + ab1, T4 + H), (x0 + ab1, T4 + H + CAM), (x0 + ab0, T4 + H + CAM),
            (x0 + ab0, T4 + H), (x0, T4 + H)]
     a1.add_patch(MP(pts, closed=True, fc="#2b2b2b", ec="k"))
     xc = x0 + L / 2
@@ -269,28 +277,30 @@ def preview_nervura():
                                fc=cinza, ec="k", lw=0.6, alpha=0.9))                          # parafuso
         yc = y_borda - s * 1.7
         a1.add_patch(Rectangle((xc - 2.75, min(y_borda, yc)), 5.5, 1.7, fc=cinza, ec="k", lw=0.6))  # cabeça
-    a1.text(x0 + L + 2, 2 * T4 + H - 2, "tampa 4 mm", fontsize=8, va="top")
-    a1.text(x0 + L + 2, 2, "fundo 4 mm", fontsize=8)
+    a1.text(x0 + L + 11, 2 * T4 + H - 0.2, "tampa: lisa por fora\n+ camada com rasgos", fontsize=8, va="top")
+    a1.text(x0 + L + 11, 0.2, "fundo: lisa por fora\n+ camada com rasgos", fontsize=8)
     a1.text(xc, T4 + H / 2, "nervura\n4 mm", color="w", ha="center", va="center", fontsize=9)
     a1.text(x0 + L + 2, 2 * T4 + H - T4 - PORCA_PROF, "porca M3 presa\nno \"T\"", fontsize=8, va="center")
-    a1.set_xlim(-6, x0 + L + 16); a1.set_ylim(-4, 2 * T4 + H + 4); a1.set_aspect("equal"); a1.axis("off")
+    a1.set_xlim(-6, x0 + L + 30); a1.set_ylim(-4, 2 * T4 + H + 4); a1.set_aspect("equal"); a1.axis("off")
     a1.set_title("Nervura (corte): parafuso M3 x 16 + porca, em cima e embaixo", fontsize=10)
 
     # detalhe ampliado do "T" no topo
-    a2.add_patch(Rectangle((-14, 0), 28, 4, fc="#444", ec="k"))
+    a2.add_patch(Rectangle((-14, 2), 28, 2, fc="#444", ec="k"))
+    a2.add_patch(Rectangle((-13, 0), 27, 2, fc="#5a5a5a", ec="k"))
     a2.add_patch(Rectangle((-L / 2, -20), L, 20, fc="#2b2b2b", ec="k"))
-    a2.add_patch(Rectangle((-L / 2 + 4, 0), L - 8, 4, fc="#2b2b2b", ec="k", ls=":"))
+    a2.add_patch(Rectangle((-L / 2 + 4, 0), L - 8, 2, fc="#2b2b2b", ec="k", ls=":"))
     a2.add_patch(Rectangle((-1.6, -PARAF_L + 4 - 1), 3.2, PARAF_L - 1, fc="w", ec="k", lw=0.6))
     a2.add_patch(Rectangle((-2.9, -PORCA_PROF - 1.3), 5.8, 2.6, fc="w", ec="k", lw=0.6))
     a2.add_patch(Rectangle((-2.75, -PORCA_PROF - 1.2), 5.5, 2.4, fc="#c9a227", ec="k", lw=0.6))
     a2.add_patch(Rectangle((-1.5, -PARAF_L + 4), 3, PARAF_L, fc=cinza, ec="k", lw=0.6, alpha=0.85))
     a2.add_patch(Rectangle((-2.75, 4), 5.5, 1.7, fc=cinza, ec="k", lw=0.6))
-    a2.text(8, 2, "tampa 4 mm\n(rasgo passante p/ a aba)", fontsize=8, va="center")
+    a2.text(14.5, 3, "camada de fora 2 mm (lisa)", fontsize=8, va="center")
+    a2.text(14.5, 1, "camada de dentro 2 mm (rasgo p/ a aba)", fontsize=8, va="center")
     a2.text(4, -PORCA_PROF, "bolso da porca\n5,8 x 2,6 mm", fontsize=8, va="center")
     a2.text(2.2, -PARAF_L + 4.5, "rasgo do parafuso 3,2 mm", fontsize=8)
     a2.text(-L / 2 + 0.5, -18.5, "nervura 4 mm", color="w", fontsize=8)
-    a2.set_xlim(-14, 22); a2.set_ylim(-21, 8); a2.set_aspect("equal"); a2.grid(alpha=0.2)
-    a2.set_title("Detalhe do \"T\" (tudo cortado no laser, sem rebaixo)", fontsize=10)
+    a2.set_xlim(-14, 34); a2.set_ylim(-21, 8); a2.set_aspect("equal"); a2.grid(alpha=0.2)
+    a2.set_title("Detalhe do \"T\": aba escondida entre as camadas", fontsize=10)
     fig.savefig(os.path.join(OUT, "preview_nervura.png"), dpi=120, bbox_inches="tight")
     plt.close(fig)
 
