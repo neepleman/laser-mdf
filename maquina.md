@@ -19,7 +19,7 @@ Acrílico **branco**, chapa de **40 × 40 cm**. Perfil `ACRILICO2` em `lib/maqui
 |---|---|---|
 | Rasgo desenhado (`SLOT_W`) | **1,6 mm** | entrou justo; foi o menor da régua, então não há teste abaixo disso |
 | Kerf (`KERF`) | ~0,4 mm (estimado) | kerf = espessura − 1,6, com espessura **nominal** de 2,0 mm (não medida) |
-| Compensação dos dedos (`KERF_DEDO`) | **0,4 provisório: apertado, não entrou** | calibrar com `teste_encaixe/teste_dedos_acrilico2.svg` |
+| Compensação dos dedos (`KERF_DEDO`) | **0,18 mm** | par 0,18 da régua de dedos encaixou (0,4 ficava apertado) |
 
 Teste de rasgo: `teste_encaixe/teste_encaixe_acrilico2.svg` (1,6 a 2,3 mm), gerado com `python3 teste_encaixe/gerar.py 1.6 acrilico2`.
 
@@ -60,6 +60,7 @@ _A preencher: modelo do laser, potência/velocidade/passadas usadas para cortar 
 | 2026-12-03 | régua com furos de 1,4 a 2,1 mm, palito de dente de madeira (~2 mm) | 1,8 entrou bem justo → **1,8 mm** escolhido. |
 | 2026-12-15 | acrílico branco 2 mm: régua com rasgos de 1,6 a 2,3 mm | 1,6 entrou justo → **1,6 mm** (`ACRILICO2.SLOT_W`). Kerf estimado ~0,4. |
 | 2026-12-15 | acrílico branco 2 mm: caixa de resistores v2, dedos compensados com 0,4 | **dentes apertados, não entraram** → o valor certo é menor que 0,4; criado o teste de dedos (`KERF_DEDO`), de 0,00 a 0,33 |
+| 2026-12-16 | acrílico branco 2 mm: régua de dedos de 0,00 a 0,33 (passo 0,03) | o par **0,18** encaixou → `ACRILICO2.KERF_DEDO = 0,18` |
 
 ### Como calibrar o furo do palito
 

@@ -2,7 +2,7 @@
 
 Caixa de **acrílico branco 2 mm** para os saquinhos das [etiquetas de resistores](../etiquetas_resistores/). Cada módulo guarda **uma década da série E12**: 12 saquinhos em pé, numa fileira. O módulo de 1 MΩ leva também o 10 MΩ, com 13 saquinhos. A década vem **gravada na parede da frente**. Os módulos ficam lado a lado, e a coleção cresce conforme você corta.
 
-> **Não corte antes do teste de dedos.** A v2 foi cortada com os dedos compensados em 0,4 mm (o kerf do teste de rasgo) e os dentes ficaram **apertados, não entraram**. Corte `teste_encaixe/teste_dedos_acrilico2.svg` (compensação de 0,00 a 0,33 mm), me diga qual par fechou justo e eu regenero os arquivos. Ver [`maquina.md`](../../maquina.md).
+Dedos calibrados: compensação de **0,18 mm** (`ACRILICO2.KERF_DEDO`, régua de dedos de 2026-12-16). Rasgo de 1,6 mm. Ver [`maquina.md`](../../maquina.md).
 
 ![módulo](preview_3d.png)
 
@@ -29,7 +29,7 @@ A frente tem o valor inicial da década em letra grande (14 mm) e a faixa comple
 ## Construção
 
 - Base, 2 paredes longas e 2 curtas, com **encaixe de dedos** nos cantos e no fundo.
-- Os dedos são compensados com `KERF_DEDO` do material (`lib/maquina.py`, perfil `ACRILICO2`), calibrado com o teste de dedos, separado do teste de rasgo.
+- Os dedos são compensados com `KERF_DEDO` do material (0,18 mm no acrílico 2 mm, em `lib/maquina.py`), calibrado com o teste de dedos, separado do teste de rasgo.
 - Com `FILEIRAS = 2`, o script gera um módulo de 2 décadas lado a lado, com divisória no meio e sem gravação.
 
 ## Arquivos
@@ -46,11 +46,13 @@ Os valores que vêm da série E12 (décadas, formatação) estão em `lib/resist
 
 - **v1**: módulo genérico de 12 saquinhos, rasgo provisório de 1,8 mm.
 - **v2**: rasgo calibrado (1,6 mm). Cortada: os dedos (compensados em 0,4) **não encaixaram**. Também nesta versão: um arquivo por década com a década gravada na frente; o módulo de 1 MΩ leva o 10 MΩ (13 saquinhos).
+- **v3**: dedos com compensação de 0,18 mm, calibrada com a régua de dedos (o par 0,18 encaixou).
 
 ## Pendências
 
 - [x] Calibrar o rasgo do acrílico 2 mm: 1,6 mm.
 - [x] Gravar a década na parede da frente.
-- [ ] Calibrar a compensação dos dedos (`ACRILICO2.KERF_DEDO`) com `teste_encaixe/teste_dedos_acrilico2.svg`. Com 0,4 ficou apertado.
+- [x] Calibrar a compensação dos dedos: 0,18 mm.
+- [ ] Cortar um módulo da v3 e confirmar o encaixe do fundo e dos cantos.
 - [ ] Testar potência e velocidade de corte e gravação no acrílico e anotar em `maquina.md`.
 - [ ] Unir módulos vizinhos (pinos ou ímãs)?
