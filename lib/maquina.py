@@ -52,5 +52,18 @@ ACRILICO2 = Material("acrílico branco 2 mm", T=2.0, SLOT_W=1.6, SHEET=400, cali
                      KERF_DEDO=0.18, dedo_calibrado=True,
                      nota_dedo="dedos calibrados em 2026-12-16 (régua 0,00–0,33: o par 0,18 encaixou)")
 
+ACRILICO2_PRETO = Material("acrílico preto brilhante 2 mm", T=2.0, SLOT_W=1.6, SHEET=400, calibrado=False,
+                           nota="valores copiados do acrílico branco 2 mm; cortar a régua "
+                                "teste_encaixe/teste_acrilico2_preto.svg para confirmar o rasgo no preto")
+ACRILICO4 = Material("acrílico preto 4 mm", T=4.0, SLOT_W=3.6, SHEET=400, calibrado=False,
+                     nota="sem calibração: SLOT_W, KERF e bolso da porca provisórios; cortar "
+                          "teste_encaixe/teste_acrilico4.svg e teste_encaixe/teste_acrilico2_preto.svg")
+# rasgo DESENHADO no acrílico 2 mm para receber uma chapa de acrílico 4 mm (nervuras); provisório
+ACRILICO4.RASGO_NO_2MM = 3.6
+# bolso DESENHADO da porca M3 (5,5 entre faces x 2,4 de altura) cortado no acrílico 4 mm; provisório
+ACRILICO4.PORCA_M3 = (5.5, 2.4)
+# furo DESENHADO de passagem do parafuso M3 (o corte alarga ~0,4); vale para acrílico 2 e 4 mm
+FURO_M3 = 3.0
+
 # --- estimativas
 MDF_KG_M2 = 2.2           # peso aproximado do MDF 3 mm

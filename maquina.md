@@ -32,6 +32,22 @@ Gravação em acrílico branco tem pouco contraste: testar antes e, se precisar,
 | Corte | _a preencher_ |
 | Gravação | _a preencher_ |
 
+## Acrílico preto (caixa de eletrônica)
+
+Perfis `ACRILICO2_PRETO` e `ACRILICO4` em `lib/maquina.py`. **Sem calibração ainda.**
+
+- O **preto 2 mm** começa com os valores do branco (rasgo de 1,6 mm). O preto absorve o laser de outro jeito e pode cortar diferente.
+- O **4 mm** tem rasgo, kerf e bolso da porca provisórios.
+
+| Item | Valor provisório | Teste |
+|---|---|---|
+| Rasgo no preto 2 mm para parede de 2 mm (`ACRILICO2_PRETO.SLOT_W`) | 1,6 mm | `teste_acrilico2_preto.svg`, rasgos de 1,4 a 1,9 |
+| Rasgo no 2 mm para chapa de 4 mm (`ACRILICO4.RASGO_NO_2MM`) | 3,6 mm | mesma régua, rasgos de 3,3 a 4,0, usando a aba da régua de 4 mm |
+| Furo de passagem M3 (`FURO_M3`) | 3,0 mm desenhado | mesma régua, furos de 2,8 / 3,0 / 3,2 |
+| Bolso da porca M3 no 4 mm (`ACRILICO4.PORCA_M3`) | 5,5 × 2,4 mm | `teste_acrilico4.svg`, de 5,1 a 5,8 (altura = largura − 3,1) |
+
+Gerar as réguas: `python3 teste_encaixe/teste_caixa_eletronica.py`.
+
 ## Encaixe (MDF 3 mm)
 
 | Item | Valor | Observação |

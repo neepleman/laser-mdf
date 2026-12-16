@@ -12,13 +12,17 @@ Estrutura "sanduíche":
   - fundo e tampa em 2 camadas de 2 mm coladas: a de dentro tem os rasgos, a de fora é lisa.
     Por fora só aparecem acrílico e as cabeças dos parafusos, sem depender de rebaixo.
 
-Fase atual: MODELO (só imagens). Os arquivos de corte, o gabarito de chanfro e as réguas de
-calibração do acrílico 4 mm vêm depois de aprovar o modelo.
+Gera: previews (modelo) e corte/ (chapa_2mm_*.svg no acrílico preto 2 mm, nervuras_4mm.svg).
+NÃO CORTAR antes das réguas de teste_encaixe/teste_caixa_eletronica.py (ACRILICO2_PRETO e
+ACRILICO4 ainda sem calibração).
 
 Uso:  python3 projetos/caixa_eletronica/gerar.py
 """
 import math
 import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
 # ------------------------------------------------------------------ parâmetros (mm)
 W, D = 180, 140       # fundo/tampa: medida externa total da caixa
@@ -305,6 +309,139 @@ def preview_nervura():
     plt.close(fig)
 
 
+# ------------------------------------------------------------------ arquivos de corte
+TAB_H = CAM - 0.2      # aba das paredes e nervuras: um pouco menor que a camada (não empurra a de fora)
+TAB_W = 10             # largura das abas das paredes (diagonais: 8)
+TAB_CLR = 0.2          # folga no comprimento do rasgo
+NERV_AB = (4, 18)      # aba da nervura, medida a partir da parede diagonal
+FENDA_L = 15           # comprimento da fenda do parafuso a partir da ponta da aba
+
+
+def _abas(L):
+    """centros das abas ao longo de uma parede de largura L (a partir do meio)"""
+    if L > 130:
+        return [-L / 3, 0, L / 3]
+    if L > 60:
+        return [-L / 4, L / 4]
+    return [0]
+
+
+def _mat():
+    from lib.maquina import ACRILICO2_PRETO, ACRILICO4
+    return ACRILICO2_PRETO, ACRILICO4
+
+
+def parede(L):
+    """parede de 2 mm: largura L (face de fora), altura H_IN, abas em cima e embaixo"""
+    from shapely.geometry import box
+    from shapely.ops import unary_union
+    M2, _ = _mat()
+    tw = TAB_W if L > 30 else 8
+    partes = [box(0, 0, L, H_IN)]
+    for c in _abas(L):
+        x = L / 2 + c
+        partes += [box(x - tw / 2, -TAB_H, x + tw / 2, 0.01), box(x - tw / 2, H_IN - 0.01, x + tw / 2, H_IN + TAB_H)]
+    return unary_union(partes).buffer(M2.KERF / 2, join_style="mitre")
+
+
+def nervura():
+    """nervura de 4 mm (x = 0 encosta na diagonal), com fenda do parafuso e bolso da porca nas 2 pontas"""
+    from shapely.geometry import box
+    from shapely.ops import unary_union
+    from lib.maquina import FURO_M3
+    _, M4 = _mat()
+    a0, a1 = NERV_AB
+    g = unary_union([box(0, 0, NERV_L, H_IN), box(a0, -TAB_H, a1, 0.01), box(a0, H_IN - 0.01, a1, H_IN + TAB_H)])
+    g = g.buffer(M4.KERF / 2, join_style="mitre")
+    xc = NERV_L / 2
+    pw, ph = M4.PORCA_M3
+    furos = []
+    for ponta, s in ((H_IN + TAB_H, -1), (-TAB_H, 1)):
+        y1 = ponta + s * FENDA_L
+        furos.append(box(xc - FURO_M3 / 2, min(ponta, y1) - 1, xc + FURO_M3 / 2, max(ponta, y1) + 1))
+        yp = ponta + s * (TAB_H + PORCA_PROF)
+        furos.append(box(xc - pw / 2, yp - ph / 2, xc + pw / 2, yp + ph / 2))
+    return g.difference(unary_union(furos))
+
+
+def _linha_meio():
+    return recua(PLACA, ABA + T2 / 2)
+
+
+def camada_fora():
+    """camada de fora (lisa) do fundo/tampa: contorno + 4 furos M3"""
+    from shapely.geometry import Polygon, Point
+    from lib.maquina import FURO_M3
+    M2, _ = _mat()
+    g = Polygon(PLACA).buffer(M2.KERF / 2, join_style="mitre")
+    for x, y in parafusos():
+        g = g.difference(Point(x, y).buffer(FURO_M3 / 2, 24))
+    return g
+
+
+def camada_dentro():
+    """camada de dentro do fundo/tampa: rasgos das paredes e das nervuras"""
+    from shapely.geometry import Polygon, box
+    from shapely import affinity
+    M2, M4 = _mat()
+    g = Polygon(PLACA_INT).buffer(M2.KERF / 2, join_style="mitre")
+    meio = _linha_meio()
+    n = len(meio)
+    rasgos = []
+    for i, (Lext, _) in enumerate(larguras_paredes()):
+        a, b = meio[i], meio[(i + 1) % n]
+        ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+        cx, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        tw = TAB_W if Lext > 30 else 8
+        ln = tw - M2.KERF + TAB_CLR
+        for c in _abas(Lext):
+            r = box(c - ln / 2, -M2.SLOT_W / 2, c + ln / 2, M2.SLOT_W / 2)
+            rasgos.append(affinity.translate(affinity.rotate(r, ang, origin=(0, 0)), cx, cy))
+    a0, a1 = NERV_AB
+    ln = (a1 - a0) - M2.KERF + TAB_CLR
+    for m, v, u in nervuras():
+        d = (a0 + a1) / 2
+        cx, cy = m[0] + v[0] * d, m[1] + v[1] * d
+        ang = math.degrees(math.atan2(v[1], v[0]))
+        r = box(-ln / 2, -M4.RASGO_NO_2MM / 2, ln / 2, M4.RASGO_NO_2MM / 2)
+        rasgos.append(affinity.translate(affinity.rotate(r, ang, origin=(0, 0)), cx, cy))
+    for r in rasgos:
+        g = g.difference(r)
+    return g
+
+
+def cortes():
+    from lib.encaixes import empacota, svg, check
+    from lib.maquina import MARGIN
+    from shapely.ops import unary_union
+    M2, M4 = _mat()
+    os.makedirs(os.path.join(OUT, "corte"), exist_ok=True)
+    # acrílico preto 2 mm: 2 camadas de fora, 2 de dentro, 8 paredes
+    pecas2 = [camada_fora(), camada_fora(), camada_dentro(), camada_dentro()]
+    pecas2 += [parede(L) for L, _ in larguras_paredes()]
+    chapas = []
+    resto = pecas2
+    while resto:
+        k = len(resto)
+        while k and empacota(resto[:k], M2.SHEET) is None:
+            k -= 1
+        assert k, "peça não cabe na chapa"
+        chapas.append(empacota(resto[:k], M2.SHEET))
+        resto = resto[k:]
+    for i, ch in enumerate(chapas, 1):
+        nome = f"chapa_2mm_{i}.svg"
+        check(nome, ch, M2.SHEET)
+        svg(os.path.join(OUT, "corte", nome), ch, M2.SHEET, M2.SHEET)
+    # acrílico 4 mm: 4 nervuras (cabe numa sobra)
+    nv = empacota([nervura() for _ in range(4)], M4.SHEET)
+    x1, y1 = unary_union(nv).bounds[2:]
+    w, h = math.ceil(x1 + MARGIN), math.ceil(y1 + MARGIN)
+    check("nervuras_4mm.svg", nv, max(w, h))
+    svg(os.path.join(OUT, "corte", "nervuras_4mm.svg"), nv, w, h)
+    print(f"acrílico 2 mm: {len(chapas)} chapa(s) de 40 x 40; acrílico 4 mm: nervuras em {w} x {h} mm")
+    return chapas, nv
+
+
 def main():
     print(f"caixa {W} x {D} x {H_TOT:.0f} mm; paredes {H_IN} mm de altura")
     nomes = ["frente", "diag", "direita", "diag", "trás", "diag", "esquerda", "diag"]
@@ -313,6 +450,7 @@ def main():
     print("  parafusos M3 em", ", ".join(f"({x:.1f}, {y:.1f})" for x, y in parafusos()))
     previews()
     preview_nervura()
+    cortes()
 
 
 if __name__ == "__main__":
