@@ -6,7 +6,10 @@ Estrutura "sanduíche":
   - fundo e tampa em acrílico 4 mm, sobrando ABA mm além das paredes;
   - 8 paredes de acrílico 2 mm (4 lados + 4 diagonais), com abas que entram em rasgos do fundo
     e da tampa; as quinas são chanfradas a 22,5° (cada canto vira 45°), lixadas com gabarito;
-  - 4 colunas M3 (espaçadores ou barra roscada) por dentro, perto das diagonais, prendem a tampa.
+  - 4 nervuras verticais de acrílico 4 mm, uma atrás de cada diagonal, encaixadas no fundo e na
+    tampa; fundo e tampa são parafusados nelas com parafuso M3 + porca presa num "T" cortado na
+    nervura (sem espaçadores);
+  - rasgos passantes (sem rebaixo): não depende de controlar profundidade de corte.
 
 Fase atual: MODELO (só imagens). Os arquivos de corte, o gabarito de chanfro e as réguas de
 calibração do acrílico 4 mm vêm depois de aprovar o modelo.
@@ -23,8 +26,9 @@ ABA = 3               # quanto fundo e tampa sobram além das paredes
 T4 = 4.0              # fundo e tampa (acrílico 4 mm)
 T2 = 2.0              # paredes (acrílico 2 mm)
 H_IN = 70             # altura das paredes entre as placas (A CONFIRMAR); altura total = H_IN + 2*T4
-COL_D = 6             # diâmetro de referência das colunas M3 (espaçador sextavado ~5,5)
-COL_INSET = 10        # distância da coluna até a parede diagonal (por dentro)
+NERV_L = 22           # quanto a nervura entra para dentro da caixa, a partir da diagonal
+PARAF_L = 16          # parafuso M3 x 16 (atravessa a placa de 4 mm e entra 12 mm na nervura)
+PORCA_PROF = 7        # distância da borda da nervura até a porca presa no "T"
 
 OUT = os.path.dirname(os.path.abspath(__file__))
 H_TOT = H_IN + 2 * T4
@@ -70,18 +74,30 @@ def larguras_paredes():
     return res
 
 
-def colunas():
-    """centro das 4 colunas: na bissetriz de cada canto, COL_INSET para dentro da diagonal"""
-    cx, cy = W / 2, D / 2
-    pts = []
+def nervuras():
+    """4 nervuras: (ponto na face de dentro da diagonal, direção para dentro, direção ao longo)"""
+    out = []
     n = len(PAREDE_INT)
     for i in (1, 3, 5, 7):                       # arestas diagonais do contorno interno
         a, b = PAREDE_INT[i], PAREDE_INT[(i + 1) % n]
-        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-        vx, vy = cx - mx, cy - my
-        L = math.hypot(vx, vy)
-        pts.append((mx + vx / L * (COL_INSET + COL_D / 2), my + vy / L * (COL_INSET + COL_D / 2)))
-    return pts
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        ux, uy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(ux, uy)
+        ux, uy = ux / L, uy / L
+        out.append((m, (-uy, ux), (ux, uy)))      # normal para dentro (anti-horário)
+    return out
+
+
+def nervura_planta(m, v, u):
+    """retângulo da nervura visto de cima"""
+    h = T4 / 2
+    return [(m[0] + u[0] * s1 + v[0] * s2, m[1] + u[1] * s1 + v[1] * s2)
+            for s1, s2 in ((-h, 0), (h, 0), (h, NERV_L), (-h, NERV_L))]
+
+
+def parafusos():
+    """posição dos parafusos (no meio da nervura)"""
+    return [(m[0] + v[0] * NERV_L / 2, m[1] + v[1] * NERV_L / 2) for m, v, u in nervuras()]
 
 
 # ------------------------------------------------------------------ imagens
@@ -135,12 +151,15 @@ def cena(ax, explode=0.0):
             L = math.hypot(mx, my)
             quad = [(x + mx / L * explode * 0.5, y + my / L * explode * 0.5) for x, y in quad]
         grupos.append((prisma(quad, T4, T4 + H_IN), preto, 0.97))
-    # colunas M3
-    for cx, cy in colunas():
-        grupos.append((cilindro(cx, cy, COL_D / 2, T4, T4 + H_IN), (0.75, 0.75, 0.72), 1.0))
-        if explode:
-            grupos.append((cilindro(cx, cy, 2.75, T4 + H_IN + explode, T4 + H_IN + explode * 1.25 + T4 + 6),
-                           (0.6, 0.6, 0.6), 1.0))
+    # nervuras de 4 mm (acrílico, mesmo preto) e parafusos
+    for m, v, u in nervuras():
+        grupos.append((prisma(nervura_planta(m, v, u), T4, T4 + H_IN), (0.13, 0.13, 0.15), 1.0))
+    if explode:
+        for cx, cy in parafusos():
+            grupos.append((cilindro(cx, cy, 1.5, T4 + H_IN + explode * 1.1, T4 + H_IN + explode * 1.1 + PARAF_L),
+                           (0.7, 0.7, 0.7), 1.0))
+            grupos.append((cilindro(cx, cy, 2.75, T4 + H_IN + explode * 1.1 + PARAF_L,
+                                    T4 + H_IN + explode * 1.1 + PARAF_L + 3), (0.7, 0.7, 0.7), 1.0))
     # tampa
     grupos.append((prisma(PLACA, T4 + H_IN + explode, H_TOT + explode), preto, 1.0))
     for faces, cor, a in grupos:
@@ -170,7 +189,7 @@ def previews():
     fig = plt.figure(figsize=(8, 9))
     ax = fig.add_subplot(projection="3d")
     cena(ax, explode=45)
-    ax.set_title("Vista explodida: fundo, 8 paredes, 4 colunas M3, tampa parafusada")
+    ax.set_title("Vista explodida: fundo, 8 paredes, 4 nervuras, tampa parafusada (M3 + porca)")
     fig.savefig(os.path.join(OUT, "preview_explodida.png"), dpi=120, bbox_inches="tight")
     plt.close(fig)
 
@@ -182,13 +201,15 @@ def previews():
         j = (i + 1) % n
         a1.add_patch(MP([PAREDE_EXT[i], PAREDE_EXT[j], PAREDE_INT[j], PAREDE_INT[i]],
                         closed=True, fc="#151515", ec="#151515"))
-    for cx, cy in colunas():
-        a1.add_patch(Circle((cx, cy), COL_D / 2, fc="#bbb", ec="#555"))
+    for m, v, u in nervuras():
+        a1.add_patch(MP(nervura_planta(m, v, u), closed=True, fc="#555", ec="#222"))
+    for cx, cy in parafusos():
+        a1.add_patch(Circle((cx, cy), 1.6, fc="w", ec="#222"))
     a1.annotate("", (0, -8), (W, -8), arrowprops=dict(arrowstyle="<->"))
     a1.text(W / 2, -10, f"{W} mm", ha="center", va="top")
     a1.annotate("", (-8, 0), (-8, D), arrowprops=dict(arrowstyle="<->"))
     a1.text(-10, D / 2, f"{D} mm", ha="right", va="center", rotation=90)
-    a1.text(W / 2, D / 2, f"fundo/tampa 4 mm (tracejado)\nparedes 2 mm (preto)\ncolunas M3 (cinza)\n"
+    a1.text(W / 2, D / 2, f"fundo/tampa 4 mm (tracejado)\nparedes 2 mm (preto)\nnervuras 4 mm (cinza) com parafuso M3\n"
             f"sobra de {ABA} mm da placa além da parede", ha="center", va="center", fontsize=9)
     a1.set_xlim(-25, W + 10); a1.set_ylim(-22, D + 10); a1.set_aspect("equal"); a1.axis("off")
     a1.set_title("Vista de cima")
@@ -212,13 +233,76 @@ def previews():
     plt.close(fig)
 
 
+def preview_nervura():
+    """vista lateral (corte) da nervura com os "T" de parafuso e porca, fundo e tampa"""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle, Polygon as MP
+
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 7), gridspec_kw={"width_ratios": [1, 1.25]})
+    preto, cinza = "#1a1a1a", "#bbbbbb"
+    L, H = NERV_L, H_IN
+    x0 = 6                                    # diagonal (2 mm) à esquerda, nervura à direita
+    # placas (corte), com rasgo passante onde entra a aba da nervura
+    for y in (0, T4 + H):
+        a1.add_patch(Rectangle((-4, y), x0 + L + 14, T4, fc="#444", ec="k"))
+    a1.add_patch(Rectangle((x0 - T2, T4), T2, H, fc=preto, ec="k"))            # parede diagonal
+    a1.text(x0 - T2 - 1, T4 + H / 2, "parede diagonal 2 mm", rotation=90, ha="right", va="center", fontsize=8)
+    # nervura com abas
+    ab0, ab1 = 4, L - 4
+    pts = [(x0, T4), (x0 + ab0, T4), (x0 + ab0, 0), (x0 + ab1, 0), (x0 + ab1, T4), (x0 + L, T4),
+           (x0 + L, T4 + H), (x0 + ab1, T4 + H), (x0 + ab1, 2 * T4 + H), (x0 + ab0, 2 * T4 + H),
+           (x0 + ab0, T4 + H), (x0, T4 + H)]
+    a1.add_patch(MP(pts, closed=True, fc="#2b2b2b", ec="k"))
+    xc = x0 + L / 2
+    for topo in (True, False):
+        y_borda = 2 * T4 + H if topo else 0
+        s = -1 if topo else 1
+        # furo na placa + rasgo do parafuso na nervura + bolso da porca
+        a1.add_patch(Rectangle((xc - 1.6, min(y_borda, y_borda + s * (PARAF_L - 1))), 3.2, PARAF_L - 1,
+                               fc="w", ec="none"))
+        yp = y_borda + s * (T4 + PORCA_PROF)
+        a1.add_patch(Rectangle((xc - 2.9, yp - 1.3), 5.8, 2.6, fc="w", ec="k", lw=0.6))
+        a1.add_patch(Rectangle((xc - 2.75, yp - 1.2), 5.5, 2.4, fc="#c9a227", ec="k", lw=0.6))   # porca
+        a1.add_patch(Rectangle((xc - 1.5, min(y_borda, y_borda + s * PARAF_L)), 3, PARAF_L,
+                               fc=cinza, ec="k", lw=0.6, alpha=0.9))                          # parafuso
+        yc = y_borda - s * 1.7
+        a1.add_patch(Rectangle((xc - 2.75, min(y_borda, yc)), 5.5, 1.7, fc=cinza, ec="k", lw=0.6))  # cabeça
+    a1.text(x0 + L + 2, 2 * T4 + H - 2, "tampa 4 mm", fontsize=8, va="top")
+    a1.text(x0 + L + 2, 2, "fundo 4 mm", fontsize=8)
+    a1.text(xc, T4 + H / 2, "nervura\n4 mm", color="w", ha="center", va="center", fontsize=9)
+    a1.text(x0 + L + 2, 2 * T4 + H - T4 - PORCA_PROF, "porca M3 presa\nno \"T\"", fontsize=8, va="center")
+    a1.set_xlim(-6, x0 + L + 16); a1.set_ylim(-4, 2 * T4 + H + 4); a1.set_aspect("equal"); a1.axis("off")
+    a1.set_title("Nervura (corte): parafuso M3 x 16 + porca, em cima e embaixo", fontsize=10)
+
+    # detalhe ampliado do "T" no topo
+    a2.add_patch(Rectangle((-14, 0), 28, 4, fc="#444", ec="k"))
+    a2.add_patch(Rectangle((-L / 2, -20), L, 20, fc="#2b2b2b", ec="k"))
+    a2.add_patch(Rectangle((-L / 2 + 4, 0), L - 8, 4, fc="#2b2b2b", ec="k", ls=":"))
+    a2.add_patch(Rectangle((-1.6, -PARAF_L + 4 - 1), 3.2, PARAF_L - 1, fc="w", ec="k", lw=0.6))
+    a2.add_patch(Rectangle((-2.9, -PORCA_PROF - 1.3), 5.8, 2.6, fc="w", ec="k", lw=0.6))
+    a2.add_patch(Rectangle((-2.75, -PORCA_PROF - 1.2), 5.5, 2.4, fc="#c9a227", ec="k", lw=0.6))
+    a2.add_patch(Rectangle((-1.5, -PARAF_L + 4), 3, PARAF_L, fc=cinza, ec="k", lw=0.6, alpha=0.85))
+    a2.add_patch(Rectangle((-2.75, 4), 5.5, 1.7, fc=cinza, ec="k", lw=0.6))
+    a2.text(8, 2, "tampa 4 mm\n(rasgo passante p/ a aba)", fontsize=8, va="center")
+    a2.text(4, -PORCA_PROF, "bolso da porca\n5,8 x 2,6 mm", fontsize=8, va="center")
+    a2.text(2.2, -PARAF_L + 4.5, "rasgo do parafuso 3,2 mm", fontsize=8)
+    a2.text(-L / 2 + 0.5, -18.5, "nervura 4 mm", color="w", fontsize=8)
+    a2.set_xlim(-14, 22); a2.set_ylim(-21, 8); a2.set_aspect("equal"); a2.grid(alpha=0.2)
+    a2.set_title("Detalhe do \"T\" (tudo cortado no laser, sem rebaixo)", fontsize=10)
+    fig.savefig(os.path.join(OUT, "preview_nervura.png"), dpi=120, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main():
     print(f"caixa {W} x {D} x {H_TOT:.0f} mm; paredes {H_IN} mm de altura")
     nomes = ["frente", "diag", "direita", "diag", "trás", "diag", "esquerda", "diag"]
     for nm, (ext, inn) in zip(nomes, larguras_paredes()):
         print(f"  {nm:9s} face de fora {ext:6.1f} mm, face de dentro {inn:6.1f} mm")
-    print("  colunas M3 em", ", ".join(f"({x:.1f}, {y:.1f})" for x, y in colunas()))
+    print("  parafusos M3 em", ", ".join(f"({x:.1f}, {y:.1f})" for x, y in parafusos()))
     previews()
+    preview_nervura()
 
 
 if __name__ == "__main__":
