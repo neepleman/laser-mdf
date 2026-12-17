@@ -49,4 +49,5 @@ python3 teste_encaixe/teste_caixa_eletronica.py
 | [Suporte de latas](projetos/suporte_latas/) | v1 | 1 | pronto para o primeiro corte |
 | [Etiquetas de resistores](projetos/etiquetas_resistores/) (acrílico 2 mm) | v5 | 5 (18 por chapa 40×40) ou sob demanda | saquinho medido (114 mm); falta teste de gravação |
 | [Caixa modular de resistores](projetos/caixa_resistores/) (acrílico 2 mm) | v3 | 4 (2 módulos por chapa, 1 por década) | pronto para cortar (dedos calibrados em 0,18) |
-| [Caixa padrão para eletrônica](projetos/caixa_eletronica/) (acrílico preto 4 + 2 mm) | v1 | 2 chapas 2 mm + nervuras 4 mm | **aguardando réguas** (acrílico preto 2 mm e 4 mm) |
+| [Caixa padrão para eletrônica](projetos/caixa_eletronica/) (acrílico preto 4 + 2 mm) | v1 | 2 chapas 2 mm + nervuras 4 mm | **pausado**; aguardando réguas (acrílico preto 2 mm e 4 mm) |
+| [Suporte de peito MPU6050](projetos/suporte_mpu6050/) (acrílico preto 2 mm) | v1 | 1 sobra de 142 × 150 mm | pronto para cortar (só furos e bolsos, sem rasgo) |
